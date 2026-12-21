@@ -1,0 +1,3269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{iftex}
+\ifLuaTeX
+  \usepackage{fontspec}
+  \IfFontExistsTF{Noto Sans}{\setmainfont{Noto Sans}}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,tikz}
+\definecolor{tocblue}{RGB}{24,24,138}
+\definecolor{loopred}{RGB}{168,53,43}
+\usepackage[noadjust]{cite}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Strong additivity of minimum output von Neumann entropy for all qubit-input channels},
+  pdfsubject={Quantum information theory},pdfauthor={Guocheng Zhen, Xin Wang}}
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\SR}{SR}
+\DeclareMathOperator{\ran}{ran}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\trans}{\mathsf T}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\proj}[1]{\lvert #1\rangle\!\langle #1\rvert}
+\newcommand{\Smin}{S_{\min}}
+\newcommand{\EF}{E_{\mathrm F}}
+\newcommand{\EC}{E_{\mathrm C}}
+\newcommand{\cost}{\mathsf C}
+\newcommand{\K}{\mathcal K}
+\newcommand{\A}{\mathcal A}
+\newcommand{\T}{\mathcal T}
+\newcommand{\sE}{\mathcal E}
+\newcommand{\Om}{\mathcal U}
+\newcommand{\Ls}{\mathcal L}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\hs}[1]{\lVert #1\rVert_2}
+\newcommand{\op}[1]{\lVert #1\rVert}
+\newcommand{\trn}[1]{\lVert #1\rVert_1}
+\newcommand{\ent}[1]{S\left[#1\right]}
+\newcommand{\Arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\doublehyphendemerits=10000
+\finalhyphendemerits=100000
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=8000
+\allowdisplaybreaks[2]
+\raggedbottom
+
+\title{\Large\textbf{Strong additivity of minimum output von Neumann\\[2pt]
+entropy for all qubit-input channels}}
+\author{%
+  Guocheng Zhen\textsuperscript{1}\enspace and\enspace
+  Xin Wang\textsuperscript{1,2}\thanks{Corresponding author, Xin Wang. \href{mailto:felixxinwang@hkust-gz.edu.cn}{\texttt{felixxinwang@hkust-gz.edu.cn}}}\\[0.75em]
+  {\footnotesize\itshape $^{1}$\,Thrust of Artificial Intelligence, Information Hub,}\\
+  {\footnotesize\itshape The Hong Kong University of Science and Technology (Guangzhou), Guangdong 511453, China}\\[0.25em]
+  {\footnotesize\itshape $^{2}$\,QudeLeap Research, Guangzhou 510220, China}%
+}
+\date{\vspace{-2ex}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove strong superadditivity of the entanglement of formation
+whenever one bipartite marginal has rank at most two, with no
+restriction on either local dimension. The same conclusion holds
+if every vector in its support has Schmidt rank at most two,
+regardless of the marginal’s rank. Moreover, we derive three consequences.
+First, the minimum output von Neumann entropy is strongly additive
+for all qubit-input channels and all channels whose output has
+rank at most two on every pure input. Thus, each channel in an
+additivity counterexample must have input, output, and environment
+dimensions of at least three, and any violating pure input must
+have Schmidt rank at least three.
+Second, for every bipartite state satisfying either condition,
+including every rank-two state, entanglement cost equals
+entanglement of formation. Both quantities are additive with
+any partner state.
+Finally, for both classes of channels, classical capacity equals
+the single-use Holevo capacity. Both capacities are strongly additive.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Throughout this paper, all Hilbert spaces are finite-dimensional and complex. All logarithms are natural. For a quantum channel \(\Phi\), the minimum output von Neumann entropy is
+\begin{equation}\label{eq:min}
+ \Smin(\Phi)=\min_\rho S(\Phi(\rho))
+  =\min_{\|x\|=1}S\bigl(\Phi(\proj{x})\bigr),
+\end{equation}
+where \(S(\rho)=-\Tr\rho\log\rho\) with \(0\log 0=0\). The minimum is over all input
+states \(\rho\), and concavity of \(S\) ensures that a pure input
+attains it.
+For two channels \(\Phi\) and \(\Psi\), a product of minimizing
+inputs gives
+\[
+ \Smin(\Phi\otimes\Psi)\le \Smin(\Phi)+\Smin(\Psi).
+\]
+The additivity problem asks whether equality always holds.
+We call \(\Phi\) \emph{strongly additive} if equality holds for
+every partner channel \(\Psi\). By~\eqref{eq:min}, additivity fails
+precisely when some entangled pure input \(\xi\) satisfies
+\begin{equation}\label{eq:gap}
+ S\bigl((\Phi\otimes\Psi)(\proj{\xi})\bigr)
+ <\Smin(\Phi)+\Smin(\Psi).
+\end{equation}
+Shor~\cite{Shor} proved that universal additivity of the minimum
+output entropy is equivalent to each of three other conjectures---additivity
+of the Holevo capacity, additivity of the entanglement of formation,
+and strong superadditivity of the entanglement of formation.
+In particular, if the minimum output entropy were additive for every
+pair of channels, entangling inputs across channel uses could never
+increase the rate of classical communication.
+
+Hastings~\cite{Hastings} disproved the conjecture by showing that
+a high-dimensional random mixed-unitary channel and its complex
+conjugate can satisfy~\eqref{eq:gap}. His proof relied on random
+unitaries. To remove this randomness, Lovitz and Wu~\cite{LW}
+and Zhen et al.~\cite{ZZCW} developed deterministic algorithms
+based on permutations that produce counterexamples in sufficiently
+large dimensions. Subsequent work gave closed-form counterexamples
+for \(p=1\)~\cite{SG,CLWexplicit,ZCWgap}, but the input dimensions
+remained very large. Wu~\cite{WuCode} then used a stabilizer code
+to reduce the input size to \(50\) qubits.
+
+It is then natural to ask how small the input and output dimensions
+of a counterexample can be. Recent constructions show that five
+qubits per input and output register suffice, even for two uses of
+the same channel~\cite{Fang,CLW}. For qubit-to-qubit channels,
+both the Holevo capacity and the minimum output von Neumann entropy
+are strongly additive~\cite{Kitamura,WuComm,Wu}. More generally,
+a qubit output alone guarantees strong additivity of the minimum
+output entropy, regardless of the input dimension~\cite{Goel,AF}.
+To our knowledge, the corresponding question for channels with
+a qubit \emph{input} and arbitrary output dimension has remained open.
+
+In this article, we establish a general criterion for strong
+superadditivity of the entanglement of formation
+(Theorem~\ref{thm:main}). It suffices that one bipartite marginal
+have rank at most two or that every vector in its support have
+Schmidt rank at most two. Neither condition requires a bound on
+the local dimensions. Moreover, we derive three consequences.
+First, we prove strong additivity of the minimum output von Neumann
+entropy for all qubit-input channels and for all channels whose
+output has rank at most two on every pure input
+(Corollary~\ref{cor:moe}).
+Thus each channel in a counterexample must have input, output, and
+environment dimensions of at least three, and any violating pure
+input must have Schmidt rank at least three.
+Second, for every bipartite state satisfying either rank condition,
+including every rank-two state, entanglement cost equals entanglement
+of formation. Both quantities are additive with any partner state
+(Corollaries~\ref{cor:ef} and~\ref{cor:ec}).
+Finally, for both classes of channels, the classical capacity equals
+the single-use Holevo capacity, and both capacities are strongly
+additive (Corollary~\ref{cor:holevo}).
+
+\section{Strong superadditivity under two rank conditions}\label{sec:theorem}
+
+Let \(\rho_{BE}\) be a bipartite state with support
+\(K=\supp\rho_{BE}\subseteq B\otimes E\). We denote the rank of
+\(\rho_{BE}\) by \(r(K)\) and the maximum Schmidt rank of a vector
+in \(K\) by \(u(K)\). Thus
+\begin{equation}\label{eq:ranks}
+ r(K)=\rank\rho_{BE}=\dim K,\qquad
+ u(K)=\max_{0\ne x\in K}\SR_{B:E}(x).
+\end{equation}
+Here \(\SR_{B:E}(x)\) denotes the Schmidt rank of \(x\) across
+the bipartition \(B:E\).
+In fixed orthonormal bases of \(B\) and \(E\), we identify each
+vector \(x=\sum_{i,j}X_{ij}\ket{i}_B\ket{j}_E\) with its coefficient
+matrix \(X\). Then \(\Tr_E\proj{x}=XX^*\) and
+\(\SR_{B:E}(x)=\rank X\).
+
+The entanglement of formation of \(\rho_{BE}\) is given by the
+convex roof~\cite{BDSW}
+\begin{equation}\label{eq:roof}
+ \EF(B:E)_\rho
+ =\min_{\rho_{BE}=\sum_j t_j\proj{x_j}}
+  \sum_j t_j S\bigl(\Tr_E\proj{x_j}\bigr),
+\end{equation}
+where the minimum runs over all pure-state ensembles of \(\rho_{BE}\).
+For a four-party state \(\omega\), we write \(\EF(B:E)_\omega\)
+and \(\EF(D:F)_\omega\) for the entanglement of formation of the
+marginals \(\omega_{BE}\) and \(\omega_{DF}\), respectively.
+Our main theorem shows that strong superadditivity holds as soon
+as either rank in~\eqref{eq:ranks} is at most two for one of
+the two marginals.
+
+\begin{theorem}[Strong superadditivity]\label{thm:main}
+Let \(\omega\) be a state on \(B\otimes E\otimes D\otimes F\) and set \(K=\supp\omega_{BE}\).
+Suppose at least one of the following conditions holds.
+\begin{description}
+ \item[\textup{(1A)}] The marginal state \(\omega_{BE}\) has rank at most two, i.e., \(r(K)\le 2\).
+ \item[\textup{(1B)}] Every vector in \(K\) has Schmidt rank at most two, i.e., \(u(K)\le 2\).
+\end{description}
+Then the entanglement of formation satisfies
+\begin{equation}\label{eq:ssa}
+ \EF(BD:EF)_\omega \ge \EF(B:E)_\omega + \EF(D:F)_\omega.
+\end{equation}
+\end{theorem}
+
+The pairs may be correlated. Part~\textup{(1A)} only restricts
+the \emph{joint} rank of \(BE\). There is no bound on the ranks
+of the two local states or on the dimensions of \(D,F\).
+
+Part~\textup{(1B)} unifies and strictly extends two previously
+known sufficient conditions for~\eqref{eq:ssa}. The first concerns
+the local dimensions. Dong et al.~\cite{DSYAW} and Lin~\cite{Lin}
+proved~\eqref{eq:ssa} for two qubits. The results of
+Goel~\cite[Theorem~1.1]{Goel} and of Adesso and
+Fang~\cite[Theorem~1]{AF} cover a qubit paired with a system of
+arbitrary dimension. In both settings, every vector in
+\(B\otimes E\) has Schmidt rank at most two, so \(u(K)\le2\).
+The second condition concerns the structure of \(K\).
+Tang et al.~\cite[Theorem~4.1]{Tang} proved~\eqref{eq:ssa} when,
+in suitable local bases, all matrices in \(K\) vanish outside the
+union of one fixed row and one fixed column. Each such matrix is
+a sum of two matrices of rank at most one, so again \(u(K)\le2\).
+
+To see that the extension is strict, consider \(K=\Lambda\A_3\),
+where \(\A_3\) is the space of \(3\times3\) skew-symmetric matrices
+and \(\Lambda\) is a positive diagonal matrix. Both local supports
+have dimension three, yet every nonzero matrix in \(K\) has rank
+two. This rules out the second condition as well, since every
+three-dimensional space of \(3\times3\) matrices supported on one
+row and one column contains a rank-one matrix
+(see Section~\ref{sec:scope}). Thus \(u(K)=2\) while \(r(K)=3\),
+so only part~\textup{(1B)} applies. Using the classification of
+matrix spaces of bounded rank~\cite{Atkinson,Pazzis}, we show
+in Lemma~\ref{lem:class} that, after restriction to the local
+supports and up to local unitaries, this family exhausts the
+remaining cases. We prove~\eqref{eq:ssa} for every such \(\Lambda\).
+
+Section~\ref{sec:idea} outlines the key estimates for
+\textup{(1A)} and for the remaining case of \textup{(1B)}.
+The complete proof of Theorem~\ref{thm:main} appears in the
+Supplemental Material.
+
+\section{Dimensional lower bounds for additivity counterexamples}\label{sec:channels}
+
+Let \(V\colon A\to B\otimes E\) and \(W\colon A'\to D\otimes F\)
+be Stinespring isometries~\cite{Stinespring} for the channels
+\(\Phi\) and \(\Psi\), respectively, so that
+\(\Phi(\rho)=\Tr_E(V\rho V^*)\) and \(\Psi(\sigma)=\Tr_F(W\sigma W^*)\).
+The largest output rank of \(\Phi\) on a pure input is
+\[
+ \nu(\Phi)=\max_{\|x\|=1}\rank\Phi(\proj{x})=u(VA).
+\]
+For a joint pure input \(\xi\in A\otimes A'\), let \(X\subseteq A\)
+and \(X'\subseteq A'\) be the spans of its left and right Schmidt
+vectors with nonzero Schmidt coefficients, respectively.
+
+\begin{corollary}[Minimum output entropy]\label{cor:moe}
+If \(\dim A\le 2\) or \(\nu(\Phi)\le 2\), then for every quantum channel \(\Psi\),
+\begin{equation}\label{eq:moe}
+ \Smin(\Phi\otimes\Psi)=\Smin(\Phi)+\Smin(\Psi).
+\end{equation}
+More precisely, every pure unit input \(\xi\in A\otimes A'\) satisfying~\eqref{eq:gap} must obey
+\begin{equation}\label{eq:necessary}
+ \dim X=\dim X'\ge 3,\qquad u(VX)\ge 3,\qquad u(WX')\ge 3.
+\end{equation}
+In particular, each channel in a counterexample must have input, output, and environment dimensions at least three.
+\end{corollary}
+
+\begin{proof}
+Applying \(V\otimes W\) to the Schmidt decomposition of \(\xi\) gives
+\[
+ \xi=\sum_{i=1}^r\sqrt{p_i}\,x_i\otimes y_i,\qquad
+ \zeta=(V\otimes W)\xi
+      =\sum_{i=1}^r\sqrt{p_i}\,Vx_i\otimes Wy_i,\qquad p_i>0.
+\]
+The unit vector \(\zeta\) describes the two outputs \(B,D\) and
+their respective environments \(E,F\). Let \(\omega=\proj{\zeta}\)
+be the density operator of this four-party pure state. We also
+write \(\zeta_{BE}\) for \(\omega_{BE}\), and similarly for the
+other reduced states.
+
+Since \(V\) and \(W\) are isometries, the second sum is a Schmidt
+decomposition across \(BE:DF\). Hence
+\[
+ K=\supp\omega_{BE}=VX,\qquad \supp\omega_{DF}=WX',\qquad
+ r(K)=\SR_{BE:DF}(\zeta)=r.
+\]
+Across \(BD:EF\), purity gives
+\[
+ \EF(BD:EF)_\omega=S(\omega_{BD}),\qquad
+ \omega_{BD}=(\Phi\otimes\Psi)(\proj{\xi}).
+\]
+If \(r\le2\), use
+part~\textup{(1A)} of Theorem~\ref{thm:main}. If \(u(VX)\le2\)
+or \(u(WX')\le2\), use part~\textup{(1B)} on the appropriate pair.
+In each case,
+\[
+ S(\omega_{BD})\ge\EF(B:E)_\omega+\EF(D:F)_\omega
+        \ge\Smin(\Phi)+\Smin(\Psi).
+\]
+For the second inequality, every vector of positive weight in an
+ensemble of \(\omega_{BE}\) belongs to \(VX\). Such a vector is \(Vx\)
+for a unit input \(x\in X\) and has entropy \(S(\Phi(\proj{x}))\)
+on \(B\). The same argument applies to \(WX'\).
+
+This proves~\eqref{eq:necessary}. Product minimizers give the reverse
+inequality in~\eqref{eq:moe}. Finally \(u(VX)\le\min\{\dim B,\dim E\}\)
+even for a minimal dilation, and likewise for \(W\).
+\end{proof}
+
+\section{Consequences for entanglement cost and classical capacity}\label{sec:cor}
+
+We now use Theorem~\ref{thm:main} to show that entanglement cost equals
+entanglement of formation under either rank condition. For the corresponding
+channels, classical capacity equals the single-use Holevo capacity.
+
+\subsection{Entanglement of formation and entanglement cost}
+
+Applying Theorem~\ref{thm:main} to the product state
+\(\rho_{BE}\otimes\sigma_{DF}\) yields strong additivity of the
+entanglement of formation whenever \(\rho_{BE}\) satisfies either
+rank condition.
+
+\begin{corollary}[Entanglement of formation]\label{cor:ef}
+If a bipartite state \(\rho\) satisfies~\textup{(1A)} or~\textup{(1B)}, then for every bipartite state \(\sigma\),
+\begin{equation}\label{eq:ef}
+ \EF(\rho\otimes\sigma)=\EF(\rho)+\EF(\sigma).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Products of optimal ensembles for \(\rho\) and \(\sigma\) provide the upper bound, while applying~\eqref{eq:ssa} to \(\omega=\rho\otimes\sigma\) gives the matching lower bound.
+\end{proof}
+
+Hayden et al.~\cite{HHT} showed that the entanglement cost is the
+regularized entanglement of formation,
+\[
+ \EC(\rho)=\lim_{n\to\infty}\frac{\EF(\rho^{\otimes n})}{n}.
+\]
+Here the cost is measured in nats per copy. Dividing by \(\log 2\)
+gives the cost in ebits. Recent work~\cite{Schmitt,MRS,Wyderka,PG,Lami}
+shows that correlations between \(BE\) and \(DF\) cannot lower the
+entanglement cost below that of the product of the two marginals.
+For any four-party state \(\omega\),
+\begin{equation}\label{eq:costproduct}
+ \EC(BD:EF)_\omega\ge\EC(\omega_{BE}\otimes\omega_{DF}).
+\end{equation}
+Jinzhao Wang~\cite[Theorem~1]{WangCost} reports examples in which
+the right-hand side of~\eqref{eq:costproduct} is strictly less than
+\(\EC(\omega_{BE})+\EC(\omega_{DF})\). We show that if \(\omega_{BE}\)
+satisfies either rank condition, the product cost equals the sum
+of the individual costs, with \(\EC(\omega_{BE})=\EF(\omega_{BE})\).
+The key is to apply Theorem~\ref{thm:main} to one copy at a time
+before taking the limit.
+
+\begin{corollary}[Entanglement cost]\label{cor:ec}
+For \(\rho\) and \(\sigma\) as in Corollary~\ref{cor:ef},
+\begin{equation}\label{eq:ec}
+ \EC(\rho)=\EF(\rho),\qquad
+ \EC(\rho\otimes\sigma)=\EF(\rho)+\EC(\sigma).
+\end{equation}
+Moreover, every four-party state \(\omega\) with marginal \(\omega_{BE}=\rho\) satisfies
+\[
+ \EC(BD:EF)_\omega\ge\EF(\rho)+\EC(D:F)_\omega.
+\]
+\end{corollary}
+
+\begin{proof}
+Let \(\rho=\omega_{BE}\) satisfy \textup{(1A)} or \textup{(1B)}
+and put \(\sigma=\omega_{DF}\). Fix \(n\ge1\). If we trace out
+\(BE\) from \(k\) of the \(n\) copies of \(\omega\), the remaining
+state has entanglement of formation
+\[
+ F_k=\EF\bigl(\omega^{\otimes(n-k)}\otimes\sigma^{\otimes k}\bigr),
+ \qquad 0\le k\le n,
+\]
+where one party holds all remaining \(B,D\) systems and the other
+holds all remaining \(E,F\) systems.
+
+For \(k<n\), choose \(BE\) in one of the remaining copies of
+\(\omega\). Its marginal is \(\rho\). Tracing out this pair leaves
+the state defining \(F_{k+1}\). Theorem~\ref{thm:main} therefore gives
+\(F_k\ge\EF(\rho)+F_{k+1}\). The rank condition is used only
+on a single copy of \(\rho\). Summing over \(k\) gives
+\[
+ \EF\bigl(\omega^{\otimes n}\bigr)
+ \ge n\EF(\rho)+\EF\bigl(\sigma^{\otimes n}\bigr).
+\]
+Dividing by \(n\) and taking the limit proves the bound for
+correlated pairs.
+
+For \(\omega=\rho\otimes\sigma\), Corollary~\ref{cor:ef} gives
+equality at every step. The same limit gives the product formula
+in~\eqref{eq:ec}. Taking \(\sigma\) on one-dimensional systems
+then gives \(\EC(\rho)=\EF(\rho)\).
+\end{proof}
+
+\subsection{Holevo information and classical capacity}
+
+Let \(\mathcal{E}=\{t_j,\sigma_j\}_j\) be an input ensemble for
+\(\Phi\) with average state \(\tau=\sum_j t_j\sigma_j\).
+The Holevo information of the output ensemble is
+\[
+ \chi(\Phi,\mathcal{E})=S(\Phi(\tau))-\sum_j t_j S(\Phi(\sigma_j)).
+\]
+We write \(\chi_\Phi(\tau)\) for the maximum of \(\chi(\Phi,\mathcal{E})\)
+over all input ensembles with average \(\tau\). Maximizing over
+\(\tau\) gives the single-use Holevo capacity
+\(\chi(\Phi)=\max_\tau\chi_\Phi(\tau)\).
+The unassisted classical capacity \(C(\Phi)\) is the supremum of
+rates at which classical information can be transmitted over
+independent uses of \(\Phi\) with vanishing decoding error.
+By the Holevo--Schumacher--Westmoreland coding theorem~\cite{Holevo,SW},
+\[
+ C(\Phi)=\lim_{n\to\infty}\frac{\chi(\Phi^{\otimes n})}{n}.
+\]
+
+To relate \(\chi_\Phi(\tau)\) to entanglement of formation, fix
+\(\tau\) and set \(\rho_{BE}=V\tau V^*\), so that \(\rho_B=\Phi(\tau)\).
+By concavity of entropy, refining each signal state into pure states
+cannot decrease the Holevo information. The isometry \(V\) maps
+pure-state ensembles of \(\tau\) bijectively onto those of \(\rho_{BE}\).
+Thus the minimum average output entropy at fixed \(\tau\) is precisely
+the convex roof in~\eqref{eq:roof}, giving the MSW identity~\cite{MSW}
+\begin{equation}\label{eq:msw}
+ \chi_\Phi(\tau)=S(\rho_B)-\EF(B:E)_\rho.
+\end{equation}
+For a product channel, subadditivity of entropy bounds the first
+term from above, while Theorem~\ref{thm:main} bounds the entanglement
+of formation from below under either rank condition. Combining
+these bounds gives the following inequality at fixed average input.
+
+\begin{corollary}[Classical communication]\label{cor:holevo}
+Let \(\tau_{AA'}\) be a joint average input for \(\Phi\otimes\Psi\), and set \(X=\supp\tau_A\). If \(\dim X\le 2\) or \(u(VX)\le 2\), then
+\begin{equation}\label{eq:fixed}
+ \chi_{\Phi\otimes\Psi}(\tau_{AA'})
+ \le\chi_\Phi(\tau_A)+\chi_\Psi(\tau_{A'}).
+\end{equation}
+If \(\dim A\le 2\) or \(\nu(\Phi)\le 2\), then~\eqref{eq:fixed} holds for all average inputs and every partner channel \(\Psi\), and consequently
+\begin{align}
+ \chi(\Phi\otimes\Psi)&=\chi(\Phi)+\chi(\Psi),\label{eq:chi}\\
+ C(\Phi)&=\chi(\Phi),\qquad
+ C(\Phi\otimes\Psi)=\chi(\Phi)+C(\Psi).\label{eq:cap}
+\end{align}
+\end{corollary}
+
+\begin{proof}
+Set \(\omega=(V\otimes W)\tau_{AA'}(V\otimes W)^*\). Since \(\supp\omega_{BE}=VX\), the hypothesis permits applying~\eqref{eq:ssa}. Using~\eqref{eq:msw} for \(\Phi\otimes\Psi\) and for each individual channel gives
+\begin{align*}
+ \chi_{\Phi\otimes\Psi}(\tau_{AA'})
+ &=S(\omega_{BD})-\EF(BD:EF)_\omega\\
+ &\le\chi_\Phi(\tau_A)+\chi_\Psi(\tau_{A'})-I(B:D)_\omega,
+\end{align*}
+where \(I(B:D)_\omega=S(\omega_B)+S(\omega_D)-S(\omega_{BD})\ge0\).
+This proves~\eqref{eq:fixed}. Under either condition on the channel,
+it holds for all averages and partners. Maximizing and using product
+ensembles for the reverse bound gives~\eqref{eq:chi}.
+Applying~\eqref{eq:chi} to one copy of \(\Phi\) at a time gives
+\[
+ \chi\bigl((\Phi\otimes\Psi)^{\otimes n}\bigr)
+ =n\chi(\Phi)+\chi(\Psi^{\otimes n}).
+\]
+Divide by \(n\) and take the limit. A one-dimensional partner gives
+\(C(\Phi)=\chi(\Phi)\).
+\end{proof}
+
+Corollary~\ref{cor:holevo} unifies and extends earlier capacity
+results for qubit-to-qubit channels~\cite{Kitamura,WuComm},
+channels with a qubit output or environment~\cite{Goel,AF}, and
+channels whose Stinespring ranges are supported on the union of
+one fixed row and one fixed column~\cite[Corollary~5.1]{Tang}.
+All three classes satisfy \(\nu(\Phi)\le2\).
+Two related results use different hypotheses.
+For a full-rank maximizer \(\tau\) of \(\chi_\Phi\),
+Das~\cite[Theorem~1]{Das} proved that \(C(\Phi)=\chi(\Phi)\)
+if and only if \(\EC(V\tau V^*)=\EF(V\tau V^*)\).
+Zhang and Fang~\cite[Theorem~1.1, Eq.~(4b)]{ZF} established
+strong Holevo additivity for low-noise channels.
+Our bound~\eqref{eq:fixed} holds whenever \(\dim X\le2\) or
+\(u(VX)\le2\), without requiring an optimal average input
+or a low-noise channel.
+
+\section{Overview of the proof of Theorem~\ref{thm:main}}\label{sec:idea}
+
+In this section, we sketch the proof of both parts of
+Theorem~\ref{thm:main}. The full proof appears in the
+Supplemental Material.
+It suffices to prove~\eqref{eq:ssa} for a pure state \(\zeta\).
+Indeed, each pure state in an optimal ensemble for \(BD:EF\)
+inherits the support bound on \(BE\). We can then average and
+use convexity on each pair (Section~\ref{sup:reduction}).
+Let \(Z\) be the coefficient matrix of \(\zeta\) across \(BD:EF\).
+For a nonzero matrix \(Y\) put
+\(\hs{Y}^2=\Tr(Y^*Y)\) and \(\ent{Y}=S(YY^*/\hs{Y}^2)\).
+We seek a lower bound on \(\ent{Z}\) that accounts for both pairs.
+
+\paragraph{Proof sketch for Part~(1A)}
+When \(r(K)=2\), choose any orthonormal basis \(\{K_0,K_1\}\) of \(K\) and expand
+\begin{equation}\label{eq:two}
+ Z=K_0\otimes Y_0+K_1\otimes Y_1,\qquad
+ p_i=\hs{Y_i}^2,\qquad p_0+p_1=1.
+\end{equation}
+Measuring \(BE\) in this basis induces the pure-state ensemble \(\{p_i,Y_i/\sqrt{p_i}\}\) for \(\zeta_{DF}\). We prove the strengthened inequality
+\begin{equation}\label{eq:retain}
+ \ent{Z}\ge\EF(B:E)_\zeta+p_0\ent{Y_0}+p_1\ent{Y_1}.
+\end{equation}
+The last two terms give the average for the chosen measurement.
+This average can exceed \(\EF(D:F)_\zeta\), and the bound holds in
+every orthonormal basis of \(K\). In fact,~\eqref{eq:kl} retains
+a relative entropy term in the convex roof for the first pair.
+The example following~\eqref{eq:kl} shows that this can improve
+the bound by \(\log 2\). With three terms the analogue of~\eqref{eq:retain}
+can fail even when~\eqref{eq:ssa} holds (Section~\ref{sup:three}).
+
+\paragraph{A channel interpretation.}
+Let \(\Phi\) have a qubit input \(A\). For a state \(\tau_{AD}\)
+write \(\tau_{ii}={}_A\langle i|\tau_{AD}|i\rangle_A\) and
+\(p_i=\Tr\tau_{ii}\). Purify \(\tau_{AD}\) on \(ADF\) and apply
+\(V\) to \(A\). If \(\tau_A\) has rank two, we can use
+\(K_i=V\ket{i}\) in~\eqref{eq:retain}. The unnormalized state on
+\(D\) in branch \(i\) is \(\tau_{ii}\), so
+\[
+ S\bigl((\Phi\otimes{\rm id}_D)(\tau_{AD})\bigr)
+ \ge \EF(B:E)_{V\tau_A V^*}
+       +\sum_{i:p_i>0}p_i S(\tau_{ii}/p_i).
+\]
+For rank-one \(\tau_A\) the input is a product and equality holds.
+Replacing the first term by \(\Smin(\Phi)\) gives the bound
+King~\cite[Eq.~(20)]{King} proposed for qubit-to-qubit channels
+as the derivative at \(p=1\) of a conjectured norm inequality.
+Here the output dimension is arbitrary and the first term takes
+the actual input marginal into account.
+
+Audenaert~\cite[Secs.~3--4]{Aud} formulated the norm question
+for arbitrary output dimension and showed that a stronger bound
+which varies only a phase can fail. In Lemma~\ref{lem:scalar}(i)
+we vary both amplitudes and phases. An arbitrary Hermitian
+\(2\times2\) matrix \(\cost\) tracks both the probabilities and the
+overlap \(\Tr(Y_1^*Y_0)\). Our estimate concerns entropy at \(p=1\).
+
+\paragraph{Proof sketch for Part~(1B)}
+After the known cases~\cite{Goel,AF,Tang}, Lemma~\ref{lem:class}
+leaves only supports of the form
+\[
+ K=\left\{\begin{pmatrix}
+  0 & d_1 a & -d_1 c\\
+ -d_2 a & 0 & d_2 b\\
+  d_3 c & -d_3 b & 0
+ \end{pmatrix} : a,b,c\in\C\right\},\qquad d_1,d_2,d_3>0,
+\]
+where the row factors are fixed. Now \(Z\) has six off-diagonal
+blocks. We replace them by their Hilbert--Schmidt norms, with signs
+chosen as in~\eqref{eq:filtered} so that the resulting matrix \(L\)
+belongs to \(K\). Lemma~\ref{lem:six} bounds \(\ent{Z}\) below by
+\(\ent{L}\) plus the weighted mean entropy within the blocks.
+To prove this bound we vary the phases of a \(3\times3\) Gram
+matrix. The resulting estimate on skew-symmetric matrices
+gives the column inequality~\eqref{eq:column}.
+
+\paragraph{What do the proofs share?}
+In both parts of Lemma~\ref{lem:scalar}, blocks in one row must use
+the same left basis and blocks in one column the same right basis.
+Each graph in Fig.~\ref{fig:cycle} has just one cycle. This lets
+us adapt the two-copy variations and Fourier analysis of Adesso
+and Fang~\cite[Apps.~D--G]{AF} to the two tensor terms in
+\eqref{eq:two} and to the six blocks in~\eqref{eq:six}.
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.78cm,thick,
+ row/.style={circle,fill=tocblue!7,draw=tocblue,minimum size=6.6mm,inner sep=1pt},
+ col/.style={rectangle,fill=black!4,draw=black!80,minimum size=6.4mm,inner sep=1pt},
+ omit/.style={dashed,loopred,line width=.95pt},
+ every node/.style={font=\small}]
+ \node[row] (r) at (0,0) {\(R\)};
+ \node[col] (c) at (3.35,0) {\(C\)};
+ \draw (r) to[bend left=42] node[above=2pt] {\(Y_0\)} (c);
+ \draw[omit] (r) to[bend right=42] node[below=2pt] {\(Y_1\)} (c);
+ \begin{scope}[shift={(8.6,0)}]
+ \node[row] (a) at (-1.05,1.05) {\(R_1\)};
+ \node[col] (b) at ( 1.05,1.05) {\(C_2\)};
+ \node[row] (c3) at (2.10,0) {\(R_3\)};
+ \node[col] (d) at ( 1.05,-1.05) {\(C_1\)};
+ \node[row] (e) at (-1.05,-1.05) {\(R_2\)};
+ \node[col] (f) at (-2.10,0) {\(C_3\)};
+ \draw (a) --node[above] {\(12\)} (b) --node[above right] {\(32\)} (c3)
+       --node[below right] {\(31\)} (d);
+ \draw[omit] (d) --node[below] {\(21\)} (e);
+ \draw (e) --node[below left] {\(23\)} (f) --node[above left] {\(13\)} (a);
+ \end{scope}
+\end{tikzpicture}
+\caption{Circles represent rows and squares represent columns.
+The left graph has two parallel edges for \(Y_0,Y_1\).
+The right graph has an edge for each block \(Z_{ij}\) with \(i\ne j\).
+Deleting the dashed edge leaves a tree in either graph.
+In the related graph \(\mathcal H\) of Section~\ref{sup:setup},
+the blocks themselves are the vertices.}
+\label{fig:cycle}
+\end{figure}
+
+\section{Discussion}\label{sec:scope}
+
+We give two examples to show that the rank conditions in
+Theorem~\ref{thm:main} are independent. The second example also
+shows that part~\textup{(1B)} strictly extends the earlier sufficient
+conditions for strong superadditivity discussed in
+Section~\ref{sec:theorem}. We conclude with an open problem on
+whether the lower bounds on input and output dimensions in
+Corollary~\ref{cor:moe} can be attained simultaneously.
+
+\subsection{Independence of the two rank conditions}
+
+In both examples, \(B\) and \(E\) are qutrits and \(\rho_{BE}\) is
+the normalized projector onto a subspace \(K\subseteq B\otimes E\)
+with full local supports. We write \(E_{ij}\) for the matrix units.
+
+\paragraph{Example 1.}
+Let \(K\) be spanned by the two orthonormal matrices
+\[
+ K_0=I_3/\sqrt{3},\qquad K_1=T=(E_{12}+E_{13}+E_{23})/\sqrt{3}.
+\]
+Since \(K_0\) is invertible, \(K\) contains a vector of Schmidt
+rank three. Thus \((r(K),u(K))=(2,3)\), and only
+\textup{(1A)} applies.
+
+\paragraph{Example 2.}
+Let \(\A_3\) be the space of skew-symmetric \(3\times3\) matrices
+and set \(\Lambda=\diag(1,2,3)\). The space \(K=\Lambda\A_3\)
+has an orthonormal basis
+\[
+ K_{ij}=\frac{\Lambda(E_{ij}-E_{ji})}{\sqrt{i^2+j^2}},
+ \qquad 1\le i<j\le3 .
+\]
+Every nonzero matrix in \(\A_3\) has rank two, and multiplication
+by \(\Lambda\) preserves rank. Thus \((r(K),u(K))=(3,2)\), and
+only \textup{(1B)} applies.
+
+\subsection{Comparison with previous results}
+
+\paragraph{Strong superadditivity.}
+Example~2 lies outside both classes discussed in
+Section~\ref{sec:theorem}. Both local supports have dimension
+three, so the results for a qubit paired with an arbitrary
+system~\cite{Goel,AF} do not apply. To see why the condition of
+Tang et al.~\cite[Theorem~4.1]{Tang} also fails, consider any
+three-dimensional space of \(3\times3\) matrices supported on the
+union of one fixed row and one fixed column. Setting the two entries
+of the row outside the column to zero imposes only two linear
+constraints, leaving a nonzero matrix supported on a single column.
+Such a matrix has rank one. Hence \(K=\Lambda\A_3\) cannot have
+this form in~any~local~basis.
+
+\paragraph{Entanglement-breaking subspaces.}
+Neither example satisfies the entanglement-breaking subspace
+criterion for additivity of the entanglement of
+formation~\cite{VDC,ZC}. To see this, let \(V\colon A\to B\otimes E\)
+map an orthonormal input basis to the displayed basis of \(K\)
+in each example. Write \(\Phi(\tau)=\Tr_E(V\tau V^*)\) and
+\(\Phi^c(\tau)=\Tr_B(V\tau V^*)\). We show that the Choi matrices
+of both channels have a negative partial transpose.
+
+In Example~1, the partial transpose on the input of the
+unnormalized Choi matrix of \(\Phi\) is
+\[
+ \begin{pmatrix} I_3/3 & T/\sqrt{3}\\ T^*/\sqrt{3} & TT^*\end{pmatrix}.
+\]
+Its Schur complement \(TT^*-T^*T\) has last diagonal entry
+\(-2/3\). For \(\Phi^c\), interchanging \(B\) and \(E\) replaces
+\(T\) by \(T^{\trans}\) and gives a negative first diagonal entry.
+
+In Example~2, let \(a,b\) be the input basis vectors mapped to
+\(K_{12},K_{13}\). On \(\ket{a}\ket{3},\ket{b}\ket{2}\), the
+partially transposed Choi matrices of \(\Phi\) and \(\Phi^c\)
+have respective principal submatrices
+\[
+ \frac1{\sqrt{50}}\begin{pmatrix}0&6\\6&0\end{pmatrix}
+ \quad\text{and}\quad
+ \frac1{\sqrt{50}}\begin{pmatrix}0&1\\1&0\end{pmatrix}.
+\]
+The off-diagonal entries come from \(K_{13}K_{12}^*\) and
+\(K_{13}^{\trans}\overline{K}_{12}\). Both submatrices have a
+negative eigenvalue. Thus in each example neither \(\Phi\) nor
+\(\Phi^c\) is entanglement breaking.
+
+\paragraph{Entanglement in the antisymmetric subspace.}
+The diagonal scaling in Example~2 preserves Schmidt rank but changes
+the entanglement of the vectors. In the unscaled space \(\A_3\)
+studied by Shimono~\cite{Shimono} and Matsumoto and Yura~\cite{MY},
+every unit vector has two equal nonzero singular values and hence
+entanglement \(\log 2\). Ximing Wang~\cite[Theorem~1]{Wang} gives a
+maximum output purity formula for the corresponding channel with
+any partner in this dimension. In \(\Lambda\A_3\), the squared
+Schmidt coefficients of \(K_{12}\) and \(K_{13}\) are
+\((1/5,4/5)\) and \((1/10,9/10)\), respectively. Thus \(K\) is not an
+equal-entanglement subspace in the sense of
+Liu et al.~\cite[Definition~6]{Liu}.
+
+\paragraph{Holevo additivity.}
+Corollary~\ref{cor:holevo} gives strong Holevo additivity in both
+examples, even though neither channel satisfies the low-noise
+condition of Zhang and Fang~\cite[Theorem~2.2]{ZF} on the full
+input space. For an average input of rank \(r\ge2\) with support
+\(X\), their sufficient condition requires, for a universal
+constant \(a>0\),
+\[
+ \Delta(\Phi^c|_X)
+ =\sup_{\rho,\sigma\ \mathrm{on}\ X}
+   \trn{\Phi^c(\rho)-\Phi^c(\sigma)}
+ \le e^{-ar}<1 .
+\]
+Here the norm is the full trace norm. In Example~1, the two basis
+inputs give environment states \(I_3/3\) and \(T^*T\). The latter
+has eigenvalues \((3\pm\sqrt5)/6,0\), so
+\(\trn{T^*T-I_3/3}=(1+\sqrt5)/3>1\). In Example~2, the inputs
+corresponding to \(K_{13},K_{23}\) give diagonal environment states
+with entries \((9/10,0,1/10)\) and \((0,9/13,4/13)\). The trace
+norm of their difference is \(9/5\).
+
+\subsection{An open problem in dimension three}
+
+When \(A\), \(B\), and \(E\) are qutrits, Corollary~\ref{cor:moe}
+shows that a violation of additivity requires both a joint pure
+input of Schmidt rank three and an invertible matrix in \(VA\).
+In Example~2, every matrix in \(VA\) is singular, so strong
+additivity holds. The following question allows arbitrary
+environment dimensions.
+
+\noindent\textbf{Open problem.}
+Can two qutrit-to-qutrit channels \(\Phi\) and \(\Psi\) violate
+additivity of the minimum output von Neumann entropy, i.e., satisfy
+\[
+ \Smin(\Phi\otimes\Psi)<\Smin(\Phi)+\Smin(\Psi)?
+\]
+
+\section*{Statements and Declarations}
+
+\subsection*{AI Disclosure}
+
+OpenAI's GPT-6.3 Astra generated all mathematical derivations in this paper.
+The authors used GPT-6.3 Astra and Google's Neon to help organize and
+write the manuscript. They take full responsibility for the content of this work.
+
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{5pt plus 1pt minus 1pt}
+\setlength{\parskip}{0pt}
+\interlinepenalty=10000
+
+\bibitem{Shor}
+P.~W. Shor, Equivalence of additivity questions in quantum information theory, \href{https://doi.org/10.1007/s00220-003-0981-7}{Commun. Math. Phys. \textbf{246}, 453--472 (2004)}. \href{https://doi.org/10.1007/s00220-004-1071-1}{Erratum, p.~473}.
+
+\bibitem{Hastings}
+M.~B. Hastings, Superadditivity of communication capacity using entangled inputs, \href{https://doi.org/10.1038/nphys1224}{Nature Phys. \textbf{5}, 255--257 (2009)}.
+
+\bibitem{LW}
+B.~Lovitz and P.~Wu, Superadditivity of classical communication over quantum channels via random and deterministic permutations, \Arxiv{2608.25961v2} (2026).
+
+\bibitem{ZZCW}
+G.~Zhen, C.~Zhu, R.~Chen and X.~Wang, Deterministic minimum-output-entropy nonadditivity via Haagerup's inequality and near-free permutation representations, \Arxiv{2608.31081v1} (2026).
+
+\bibitem{SG}
+L.~Shou and A.~V. Gorshkov, A constructive violation of additivity of minimum output von Neumann entropy, \Arxiv{2609.23946v2} (2026).
+
+\bibitem{CLWexplicit}
+H.-C. Cheng, B.~Lovitz and P.~Wu, Explicit channels with unbounded gains in classical communication using entangled inputs, \Arxiv{2609.26743v2} (2026).
+
+\bibitem{ZCWgap}
+G.~Zhen, R.~Chen and X.~Wang, Closed-form arbitrary-gap R\'enyi nonadditivity above any positive order via direct products of free groups and high-girth graphs, \Arxiv{2610.06533v1} (2026).
+
+\bibitem{WuCode}
+P.~Wu, Constructive examples of superadditivity of classical communication via quantum error correcting codes, \Arxiv{2612.06131v1} (2026).
+
+\bibitem{Fang}
+K.~Fang, Holevo nonadditivity: a five-qubit needle in a haystack, \Arxiv{2612.21033v1} (2026).
+
+\bibitem{CLW}
+H.-C. Cheng, B.~Lovitz and P.~Wu, Low dimensional constructions to superadditivity of classical communication over quantum channels, \Arxiv{2612.22733v1} (2026).
+
+\bibitem{Kitamura}
+K.~Kitamura, Strong Holevo additivity for qubit channels, \href{https://github.com/KitaKen1/qubit-strong-additivity/tree/90e61c463deb42067c109c46f048c6374dfc5945}{public draft 1 and Lean formalization, revision 90e61c4} (2026).
+
+\bibitem{WuComm}
+P.~Wu, Classical communication over quantum channels: does entanglement help in nature? \Arxiv{2610.40585v1} (2026). \href{https://github.com/pxwu24/additivity-of-classical-communication/tree/9ad4579fc5ccd848dc1c166e95ab0d0146c7d595/01-classical-communication}{Proofs, revision 9ad4579}.
+
+\bibitem{Wu}
+P.~Wu, Additivity of minimum output R\'enyi entropy for qubit channels, \href{https://github.com/pxwu24/additivity-of-classical-communication/tree/9ad4579fc5ccd848dc1c166e95ab0d0146c7d595/02-renyi-minimum-output-entropy}{public manuscript, revision 9ad4579} (2026).
+
+\bibitem{Goel}
+D.~Goel, One local qubit forces universal additivity and single-letter classical capacities, \href{https://doi.org/10.5281/zenodo.25465668}{Zenodo, version 3} (20 December 2026).
+
+\bibitem{AF}
+G.~Adesso and K.~Fang, Entanglement cost of all qubit--qudit states, \Arxiv{2612.26557v1} (2026).
+
+\bibitem{BDSW}
+C.~H. Bennett, D.~P. DiVincenzo, J.~A. Smolin and W.~K. Wootters, Mixed-state entanglement and quantum error correction, \href{https://doi.org/10.1103/PhysRevA.54.3824}{Phys. Rev. A \textbf{54}, 3824--3851 (1996)}.
+
+\bibitem{DSYAW}
+D.-D.~Dong, X.-K.~Song, L.~Ye, G.~Adesso and D.~Wang, Entanglement cost of an arbitrary state of two qubits, \Arxiv{2611.40180v2} (2026).
+
+\bibitem{Lin}
+D.~Lin, Entanglement cost of every two-qubit state, \href{https://hexagonmath.org/2612.00490v1}{Hexagon 2612.00490v1} (5 December 2026).
+
+\bibitem{Tang}
+Z.~Tang, C.~Zhu, G.~Bai and X.~Wang, Classical capacity and entanglement cost of the amplitude damping channel, \Arxiv{2609.28592v1} (2026).
+
+\bibitem{Atkinson}
+M.~D. Atkinson, Primitive spaces of matrices of bounded rank. II, \href{https://doi.org/10.1017/S1446788700023740}{J. Austral. Math. Soc. Ser.~A \textbf{34}, 306--315 (1983)}.
+
+\bibitem{Pazzis}
+C.~de Seguins Pazzis, Primitive spaces of matrices with upper rank two over the field with two elements, \href{https://doi.org/10.1080/03081087.2015.1083526}{Linear Multilinear Algebra \textbf{64}, 1321--1353 (2016)}, \Arxiv{1405.1575v3}.
+
+\bibitem{Stinespring}
+W.~F. Stinespring, Positive functions on \(C^*\)-algebras, \href{https://doi.org/10.1090/S0002-9939-1955-0069403-4}{Proc. Amer. Math. Soc. \textbf{6}, 211--216 (1955)}.
+
+\bibitem{HHT}
+P.~M. Hayden, M.~Horodecki and B.~M. Terhal, The asymptotic entanglement cost of preparing a quantum state, \href{https://doi.org/10.1088/0305-4470/34/35/314}{J. Phys. A \textbf{34}, 6891--6898 (2001)}.
+
+\bibitem{Schmitt}
+L.~Schmitt, A marginal bound on entanglement cost and classical capacity, \Arxiv{2612.24962v1} (2026).
+
+\bibitem{MRS}
+G.~Mazzola, R.~Renner and D.~Sutter, Replica entanglement equals entanglement cost, \Arxiv{2612.25104v1} (2026).
+
+\bibitem{Wyderka}
+N.~Wyderka, R.~Brinster, H.~Kampermann, D.~Bru{\ss} and T.~V. Kondra, Correlations do not decrease entanglement cost, \Arxiv{2612.27106v1} (2026).
+
+\bibitem{PG}
+M.~Parentin and R.~Ganardi, All about entanglement cost, \Arxiv{2612.27193v1} (2026).
+
+\bibitem{Lami}
+L.~Lami, Y.~Li, B.~Regula, X.~Wang and C.~Zhu, The cost of independence in quantum state preparation and channel simulation, \Arxiv{2612.29274v1} (2026).
+
+\bibitem{WangCost}
+Jinzhao Wang, Entanglement cost is extensively nonadditive, \href{https://hexagonmath.org/2612.01377v1}{Hexagon 2612.01377v1} (12 December 2026).
+
+\bibitem{Holevo}
+A.~S. Holevo, The capacity of the quantum channel with general signal states, \href{https://doi.org/10.1109/18.651037}{IEEE Trans. Inform. Theory \textbf{44}, 269--273 (1998)}.
+
+\bibitem{SW}
+B.~Schumacher and M.~D. Westmoreland, Sending classical information via noisy quantum channels, \href{https://doi.org/10.1103/PhysRevA.56.131}{Phys. Rev. A \textbf{56}, 131--138 (1997)}.
+
+\bibitem{MSW}
+K.~Matsumoto, T.~Shimono and A.~Winter, Remarks on additivity of the Holevo channel capacity and of the entanglement of formation, \href{https://doi.org/10.1007/s00220-003-0919-0}{Commun. Math. Phys. \textbf{246}, 427--442 (2004)}.
+
+\bibitem{Das}
+S.~Das, Classical capacity of quantum channels: Optimal signals and regularization, \Arxiv{2612.29236v1} (2026).
+
+\bibitem{ZF}
+M.~Zhang and K.~Fang, Classical capacity of low-noise quantum channels, \Arxiv{2612.28529v1} (2026).
+
+\bibitem{King}
+C.~King, Maximization of capacity and \(\ell_p\) norms for some product channels, \href{https://doi.org/10.1063/1.1433943}{J. Math. Phys. \textbf{43}, 1247--1260 (2002)}, \Arxiv{quant-ph/0103086v1}.
+
+\bibitem{Aud}
+K.~M.~R. Audenaert, Notes on multiplicativity of maximal output purity for completely positive qubit maps, \href{https://doi.org/10.1088/1742-6596/104/1/012001}{J. Phys.: Conf. Ser. \textbf{104}, 012001 (2008)}.
+
+\bibitem{VDC}
+G.~Vidal, W.~D\"ur and J.~I. Cirac, Entanglement cost of bipartite mixed states, \href{https://doi.org/10.1103/PhysRevLett.89.027901}{Phys. Rev. Lett. \textbf{89}, 027901 (2002)}.
+
+\bibitem{ZC}
+L.-J. Zhao and L.~Chen, Additivity of entanglement of formation via an entanglement-breaking space, \href{https://doi.org/10.1103/PhysRevA.99.032310}{Phys. Rev. A \textbf{99}, 032310 (2019)}.
+
+\bibitem{Shimono}
+T.~Shimono, Additivity of entanglement of formation of two three-level-antisymmetric states, \href{https://doi.org/10.1142/S0219749903000164}{Int. J. Quantum Inf. \textbf{1}, 259--267 (2003)}.
+
+\bibitem{MY}
+K.~Matsumoto and F.~Yura, Entanglement cost of antisymmetric states and additivity of capacity of some quantum channels, \href{https://doi.org/10.1088/0305-4470/37/15/L03}{J. Phys. A \textbf{37}, L167--L171 (2004)}.
+
+\bibitem{Wang}
+Ximing Wang, The antisymmetric Werner state costs one ebit in every dimension, \href{https://github.com/vexpaer/justsomepaper/tree/antisymmetric-ququart-exact-cost-v1.10.0/papers/antisymmetric-ququart-exact-cost/all-dimensions}{public manuscript, version 1.2.0} (2026).
+
+\bibitem{Liu}
+J.~Liu, M.-J. Zhao, L.~Chen and Y.~Sun, Characterization of equal-entanglement subspaces, \Arxiv{2612.03033v1} (2026).
+
+\bibitem{Kumar}
+A.~Kumar, On the strong superadditivity of entanglement of formation --- Conditions and examples, \Arxiv{2109.10211v1} (2021).
+
+\bibitem{Pullagurla}
+A.~R. Pullagurla, Sandwiched norm multiplicativity, \(\mathbb Z_2\)-covariant R\'enyi capacities, and strong-converse exponents for rank-one-reset channels, with Schur-weighted Schatten compression and a scalar \(3\times3\) support-graph classification (computer-assisted), \href{https://doi.org/10.5281/zenodo.25184702}{Zenodo, version 1} (14 December 2026).
+
+\bibitem{Glebsky}
+L.~Glebsky, Almost commuting matrices with respect to normalized Hilbert--Schmidt norm, \Arxiv{1002.3082v1} (2010).
+\end{thebibliography}
+
+\clearpage
+\appendix
+\setcounter{page}{1}
+\renewcommand{\thepage}{S\arabic{page}}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theHsection}{supp.\arabic{section}}
+\setcounter{equation}{0}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\theHequation}{supp.\arabic{equation}}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+\renewcommand{\thelemma}{S\arabic{lemma}}
+\newcommand{\contentslineS}[1]{%
+ \noindent\hyperref[#1]{\textcolor{tocblue}{\makebox[2.8em][l]{\ref*{#1}}%
+ \nameref*{#1}\nobreak\dotfill\pageref*{#1}}}\par}
+\pdfbookmark[0]{Supplemental Material}{supplement}
+
+\begin{center}
+ {\Large\bfseries Supplemental Material: Strong additivity of minimum output\\[2pt]
+ von Neumann entropy for all qubit-input channels\par}
+\end{center}
+\vspace{0.4em}
+
+\noindent As Figure~\ref{fig:proof-structure} shows, both parts of
+Theorem~\ref{thm:main} rely on the scalar reduction in
+Lemma~\ref{lem:scalar}, proved in Sections~\ref{sup:setup}--\ref{sup:diag}.
+Section~\ref{sup:reduction} uses Lemma~\ref{lem:scalar}(i) to prove
+\textup{(1A)}. Section~\ref{sup:structure} uses Lemma~\ref{lem:scalar}(ii)
+to derive the six-block entropy bound (Lemma~\ref{lem:six}), then
+combines it with the classification of \(K\) in Lemma~\ref{lem:class}
+to prove \textup{(1B)}.
+
+% Keep the proof diagram above the contents, with links to the statements.
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  box/.style={draw=tocblue!52,fill=tocblue!3,line width=.55pt,
+    rounded corners=2.5pt,align=center,font=\small,
+    inner xsep=4pt,inner ysep=3pt,minimum height=9mm},
+  spine/.style={box,minimum width=8.4cm},
+  branch/.style={box,minimum height=13mm,minimum width=3.62cm},
+  part/.style={box,minimum width=7.5cm,fill=tocblue!7},
+  flow/.style={->,>=stealth,line width=.7pt,draw=black!72},
+  note/.style={font=\footnotesize,fill=white,inner sep=2pt,text=black!85}
+]
+ % The two parts of the scalar reduction have a common proof.
+ \node[spine] (probe) at (0,0)
+   {\hyperref[lem:probe]{\textcolor{tocblue}{\textbf{Lemma~\ref*{lem:probe}}}}
+    \quad Probe estimate};
+ \node[spine] (transport) at (0,-1.8)
+   {\hyperref[lem:transport]{\textcolor{tocblue}{\textbf{Lemma~\ref*{lem:transport}}}}
+    \quad Frequency transport};
+ \node[spine,draw=tocblue,fill=tocblue!8] (scalar) at (0,-3.6)
+   {\hyperref[lem:scalar]{\textcolor{tocblue}{\textbf{Lemma~\ref*{lem:scalar}}}}
+    \quad\textbf{Scalar reduction}};
+ \draw[flow] (probe) -- node[note,right=3pt] {Fourier analysis} (transport);
+ \draw[flow] (transport) -- node[note,right=3pt]
+   {Simultaneous diagonalization (Sec.~\ref{sup:diag})} (scalar);
+
+ % Classification is independent of scalar reduction.
+ \node[branch,minimum width=7.5cm] (two) at (-3.95,-6.15)
+   {\hyperref[eq:retain]{\textcolor{tocblue}{\textbf{Two-term entropy bound}}}\\[1pt]
+    Convex roof argument};
+ \node[branch] (six) at (2,-6.15)
+   {\hyperref[lem:six]{\textcolor{tocblue}{\textbf{Lemma~\ref*{lem:six}}}}\\[1pt]
+    Six-block bound};
+ \node[branch] (class) at (5.9,-6.15)
+   {\hyperref[lem:class]{\textcolor{tocblue}{\textbf{Lemma~\ref*{lem:class}}}}\\[1pt]
+    Classification of \(K\)};
+ \coordinate (split) at (0,-4.45);
+ \draw[flow] (scalar.south) -- (split) -| (two.north);
+ \draw[flow] (split) -| (six.north);
+ \node[note] at (-3.95,-4.92) {\textbf{(i)}\enspace Two tensor terms};
+ \node[note] at (2,-4.92) {\textbf{(ii)}\enspace Phases and concavity};
+
+ \node[part] (partA) at (-3.95,-7.98)
+   {\hyperref[sup:reduction]{\textbf{Part (1A)}}\quad \(r(K)\le 2\)};
+ \node[part] (partB) at (3.95,-7.98)
+   {\hyperref[sup:structure]{\textbf{Part (1B)}}\quad \(u(K)\le 2\)};
+ \draw[flow] (two.south) -- (partA.north);
+ \draw[flow] (six.south) -- (six.south |- partB.north);
+ \draw[flow] (class.south) -- (class.south |- partB.north);
+
+ \node[box,draw=tocblue,minimum width=11.8cm,minimum height=14mm] (main) at (0,-10)
+   {\hyperref[thm:main]{\textcolor{tocblue}{\textbf{Theorem~\ref*{thm:main}}}}
+    \quad\textbf{Strong superadditivity}\\[2pt]
+    \(\EF(BD:EF)_\omega\ge\EF(B:E)_\omega+\EF(D:F)_\omega\)};
+ \draw[flow] (partA.south) -- (partA.south |- main.north);
+ \draw[flow] (partB.south) -- (partB.south |- main.north);
+\end{tikzpicture}
+% Give the nonfloating diagram a standard figure caption within this minipage.
+\makeatletter
+\def\@captype{figure}
+\makeatother
+\caption{Structure of the proof of Theorem~\ref{thm:main}.
+Arrows indicate logical dependencies.}
+\label{fig:proof-structure}
+\end{minipage}\par
+
+\vspace{0.8em}
+\noindent\textbf{Contents}\par\smallskip
+\begingroup
+\setlength{\parskip}{2pt}
+\contentslineS{sup:reduction}
+\contentslineS{sup:structure}
+\contentslineS{sup:setup}
+\contentslineS{sup:var}
+\contentslineS{sup:freq}
+\contentslineS{sup:diag}
+\endgroup
+\clearpage
+
+\section{Reduction to pure states and proof of \texorpdfstring{\textup{(1A)}}{(1A)}}\label{sup:reduction}
+
+We first reduce both parts of Theorem~\ref{thm:main} to pure states.
+Let \(\omega=\sum_j t_j\proj{\zeta_j}\) attain \(\EF(BD:EF)_\omega\),
+and omit all zero weights. Put \(K=\supp\omega_{BE}\) and let \(P\)
+project onto \(K^\perp\). Then
+\[
+ 0=\Tr(P\omega_{BE})=\sum_j t_j\Tr\bigl(P(\zeta_j)_{BE}\bigr).
+\]
+Each term is nonnegative, so \(\supp(\zeta_j)_{BE}\subseteq K\)
+for every \(j\). Both \(r\) and \(u\) can only decrease or stay the
+same on passing to a subspace. We can therefore apply the pure-state
+case of~\eqref{eq:ssa} to each \(\zeta_j\). Convexity of \(\EF\) on the
+two marginals then gives
+\begin{align*}
+ \EF(BD:EF)_\omega
+ &=\sum_j t_j S\bigl((\zeta_j)_{BD}\bigr)\\
+ &\ge\sum_j t_j\bigl(\EF(B:E)_{\zeta_j}+\EF(D:F)_{\zeta_j}\bigr)
+  \ge\EF(B:E)_\omega+\EF(D:F)_\omega.
+\end{align*}
+
+In the rest of the proof \(\zeta\) is a unit vector,
+\(K=\supp\zeta_{BE}\), and \(Z\) is its coefficient matrix across
+\(BD:EF\). The left side of~\eqref{eq:ssa} is \(\ent{Z}=S(ZZ^*)\).
+For \(P\ge0\) and any matrix \(X\), set
+\[
+ \phi(t)=t\log t,\qquad g(P)=\Tr\phi(P),\qquad G(X)=g(XX^*).
+\]
+If \(p=\hs{X}^2>0\), then \(G(X)=\phi(p)-p\ent{X}\).
+We take \(p\ent{X}=0\) at \(X=0\). This convention lets us sum the
+contributions of the blocks of \(Z\), even when some vanish.
+
+\subsection{Scalar-reduction lemma}
+
+For a tuple \(Y=(Y_e)\) of matrices of the same size and a Hermitian
+matrix \(\cost\) indexed by the blocks, write
+\[
+ |Y|^2=\sum_e\hs{Y_e}^2,\qquad
+ \ip{Y}{\cost Y}=\sum_{e,f}\cost_{ef}\Tr(Y_e^*Y_f),
+\]
+taking inner products to be linear in the second argument.
+
+\begin{samepage}
+\begin{lemma}[Scalar reduction]\label{lem:scalar}
+Consider either of the following choices of \(\K\) and \(\cost\).
+\begin{itemize}
+ \item[\textup{(i)}] \(\K Y=K_0\otimes Y_0+K_1\otimes Y_1\), where
+ \(\Tr(K_i^*K_j)=\delta_{ij}\). Here \(\cost\) is any Hermitian
+ \(2\times2\) matrix.
+ \item[\textup{(ii)}] \(\K Y=\sum_{i\ne j}E_{ij}\otimes Y_{ij}\),
+ where \(1\le i,j\le3\). Here \(\cost\) is real diagonal on the six
+ off-diagonal positions.
+\end{itemize}
+In either case, define
+\begin{equation}\label{eq:objective}
+ J_0(Y)=G(\K Y)-\sum_e G(Y_e)-\ip{Y}{\cost Y},
+\end{equation}
+and put \(m=2\) in~\textup{(i)} and \(m=6\) in~\textup{(ii)}.
+For rectangular blocks of any common size,
+\begin{equation}\label{eq:scalar}
+ |Y|=1\quad\Longrightarrow\quad
+ J_0(Y)\le\max_{z\in\C^m,\,|z|=1} J_0(z),
+\end{equation}
+where each block on the right-hand side is a scalar.
+\end{lemma}
+\end{samepage}
+
+A diagonal \(\cost\) lets us weight the squared block norms separately.
+In part~\textup{(i)} the off-diagonal entries also let us specify a
+linear functional of the complex overlap \(\Tr(Y_1^*Y_0)\). We will
+use this freedom to control the whole state on \(BE\).
+Sections~\ref{sup:setup}--\ref{sup:diag} prove the lemma.
+
+\subsection{Proof of condition \texorpdfstring{\textup{(1A)}}{(1A)}}
+
+Assume Lemma~\ref{lem:scalar}(i). For \(\dim K=1\), the vector
+\(\zeta\) factors across \(BE:DF\) and~\eqref{eq:ssa} holds with
+equality. For \(\dim K=2\), choose any orthonormal basis
+\(K_0,K_1\) of \(K\) and expand \(Z\) as in~\eqref{eq:two}.
+In this basis \(\zeta_{BE}\) has matrix
+\[
+ \rho=\begin{pmatrix}
+  p_0 & \Tr(Y_1^*Y_0)\\
+  \Tr(Y_0^*Y_1) & p_1
+ \end{pmatrix},
+\]
+so \(\ip{Y}{\cost Y}=\Tr(\cost\rho)\). Both \(p_i\) are positive
+because \(\rho\) has full rank. Set \(p=(p_0,p_1)\). For a unit
+vector \(z\in\C^2\) write
+\[
+ q(z)=(|z_0|^2,|z_1|^2),\qquad
+ D(q\Vert p)=\sum_{i:\,q_i>0}q_i\log(q_i/p_i),
+\]
+where \(D\) is the classical relative entropy. Replacing \(Y_i\)
+by the scalar \(z_i\) changes the distribution of squared norms from
+\(p\) to \(q(z)\).
+
+Keep \(p\) fixed. For a qubit state \(\tau\), take the minimum over
+pure-state ensembles with \(t_j\ge0\), \(\sum_j t_j=1\), and
+\(\|z_j\|=1\), and define
+\begin{equation}\label{eq:affine}
+ f_p(\tau)=\min_{\tau=\sum_j t_j z_jz_j^*}
+ \sum_j t_j\bigl(\ent{\K z_j}+D(q(z_j)\Vert p)\bigr).
+\end{equation}
+The function on pure states is continuous, so the convex hull of its
+graph is compact and the minimum is attained. Mixing ensembles shows
+that \(f_p\) is convex. The full-rank state \(\rho\) lies in the
+relative interior of the set of qubit states. Hence \(f_p\) has a
+supporting affine functional at \(\rho\). Absorbing the constant into
+a multiple of the identity gives a Hermitian matrix \(H\) with
+\[
+ \Tr(H\rho)=f_p(\rho),\qquad
+ \Tr(H\tau)\le f_p(\tau)\quad\text{for every qubit state }\tau.
+\]
+All unit vectors of positive weight in an ensemble of \(zz^*\)
+agree with \(z\) up to a phase. Thus
+\(z^*Hz\le\ent{\K z}+D(q(z)\Vert p)\).
+
+Choose \(\cost=-H-\diag(\log p_0,\log p_1)\). At \(Y\) this cancels
+the terms \(p_i\log p_i\), and at a scalar tuple \(z\) it gives
+the relative entropy in~\eqref{eq:affine}. Indeed,
+\begin{align*}
+ J_0(z)&=z^*Hz-\ent{\K z}-D(q(z)\Vert p)\le 0,\\
+ J_0(Y)&=\Tr(H\rho)-\ent{Z}+\sum_{i=0}^1 p_i\ent{Y_i}.
+\end{align*}
+Since \(|Y|=1\), Lemma~\ref{lem:scalar}(i) gives \(J_0(Y)\le0\), or
+\begin{equation}\label{eq:kl}
+ \ent{Z}\ge f_p(\rho)+\sum_{i=0}^1 p_i\ent{Y_i}.
+\end{equation}
+If we remove the nonnegative \(D\) term from~\eqref{eq:affine},
+the minimum at \(\rho\) is precisely \(\EF(B:E)_\zeta\). Indeed, the
+map \(z\mapsto z_0K_0+z_1K_1\) takes ensembles of \(\rho\) onto those
+of \(\zeta_{BE}\). This proves~\eqref{eq:retain}. The last sum
+in~\eqref{eq:kl} is the mean entanglement of the ensemble
+\(\{p_i,Y_i/\sqrt{p_i}\}\) of \(\zeta_{DF}\). It is at least
+\(\EF(D:F)_\zeta\), proving~\textup{(1A)}.
+
+The relative entropy can account for the entire lower bound.
+Take \(K_i=E_{ii}\) and \(Y_i=E_{ii}/\sqrt{2}\), with the matrix
+units indexed by \(i=0,1\). Both marginals are separable and
+\(p_0=p_1=1/2\). For every unit \(z\),
+\[
+ \ent{\K z}=-\sum_i q_i\log q_i,\qquad
+ D(q\Vert p)=\log 2+\sum_i q_i\log q_i .
+\]
+Thus \(f_p(\rho)=\log 2=\ent{Z}\), while the right side
+of~\eqref{eq:retain} is zero.
+
+\subsection{Failure of the strengthened bound for rank three}\label{sup:three}
+
+Kumar~\cite[Condition~2 and note~23]{Kumar} observed that one
+cannot in general keep both ensemble averages from a Schmidt
+decomposition. In~\eqref{eq:retain} we keep only the average on
+\(DF\). With three terms, even this can fail. The following example
+still violates the proposed extension if we replace \(\EF(B:E)_\zeta\)
+by the least entropy on \(\supp\zeta_{BE}\).
+
+Let \(B,D,F\) be qubits and \(\dim E=4\). Denote the normalized
+symmetric \(m\)-qubit vector of Hamming weight \(j\) by \(s_j^{(m)}\)
+and the projection onto the symmetric subspace by \(\Pi_{\rm sym}^{(m)}\).
+Take
+\[
+ \ket{\zeta}=\frac{1}{2}\sum_{j=0}^3\ket{s_j^{(3)}}_{BDF}\ket{j}_E.
+\]
+The state on \(BDF\) is \(\Pi_{\rm sym}^{(3)}/4\). Tracing out \(B\)
+gives \(s_i^{(2)}\) weight \((3-i)/12\) from \(s_i^{(3)}\) and
+\((i+1)/12\) from \(s_{i+1}^{(3)}\). Thus
+\(\zeta_{DF}=\Pi_{\rm sym}^{(2)}/3\). By symmetry the same holds on
+\(BD\), so \(S(\zeta_{BD})=\log 3\).
+
+The three nonzero Schmidt coefficients across \(BE:DF\) are equal.
+Hence \(v\mapsto x(v)=\sqrt{3}\,{}_{DF}\langle v|\zeta\rangle\)
+is antiunitary from the symmetric subspace of \(DF\) onto
+\(\supp\zeta_{BE}\). Take the orthonormal Bell basis
+\((\ket{00}\pm\ket{11})/\sqrt{2}\), \((\ket{01}+\ket{10})/\sqrt{2}\)
+of that symmetric subspace. Measuring \(BE\) in the corresponding
+basis \(x(v)\) gives each Bell vector on \(DF\) with probability
+\(1/3\), for a mean entropy of \(\log 2\).
+
+For \(x=x(v)\) with \(v\) unit and any unit qubit vector \(b\in B\),
+\[
+ \bigl\|{}_B\langle b|x\rangle\bigr\|^2
+ =\frac{3}{4}\bigl\|\Pi_{\rm sym}^{(3)}(b\otimes v)\bigr\|^2
+ \le\frac{3}{4},
+\]
+with equality at \(b=\ket{0}\) and \(v=\ket{00}\). The largest
+squared Schmidt coefficient of \(x\) is therefore at most \(3/4\),
+and the bound is attained. As \(B\) is a qubit, the least entropy
+on this support is \(h(1/4)\), where
+\(h(t)=-t\log t-(1-t)\log(1-t)\). Adding the Bell average gives
+an excess over \(S(\zeta_{BD})\) of
+\[
+ h(1/4)+\log 2-\log 3=\frac{1}{4}\log\frac{4096}{2187}>0.
+\]
+The failure concerns the specified ensemble. The same state on
+\(DF\) also has a product ensemble. Summing over the six unit
+eigenvectors \(v\) of the three Pauli matrices gives
+\[
+ \frac{1}{6}\sum_v\proj{v}^{\otimes 2}
+ =\frac{1}{4}I\otimes I+\frac{1}{12}\sum_{\alpha=x,y,z}\sigma_\alpha\otimes\sigma_\alpha
+ =\frac{1}{3}\Pi_{\rm sym}^{(2)},
+\]
+so \(\EF(D:F)_\zeta=0\). In fact this example satisfies
+\textup{(1B)} because \(B\) is a qubit. It violates neither
+\eqref{eq:ssa} nor the minimum output entropy bound.
+
+\section{Proof of \texorpdfstring{\textup{(1B)}}{(1B)}: classification and the six-block entropy bound}\label{sup:structure}
+
+First restrict \(B\) and \(E\) to the supports of \(\zeta_B\) and
+\(\zeta_E\), of dimensions \(b\) and \(e\). The inclusions of the local
+supports are isometries and preserve all quantities in~\eqref{eq:ssa}. If \(b\le2\) or
+\(e\le2\), the result follows from Goel~\cite[Theorem~1.1]{Goel}
+and Adesso and Fang~\cite[Theorem~1]{AF}, embedding a line into
+a qubit if needed. We may thus assume \(b,e\ge3\).
+
+\subsection{Classification of reduced matrix spaces}
+
+The classification of matrix spaces allows arbitrary invertible
+changes of basis. These may change entropy. We record the forms
+that can be reached using only local unitaries.
+
+\begin{lemma}\label{lem:class}
+Suppose \(b,e\ge3\), both local supports are full and \(u(K)\le2\).
+After local unitary changes of basis, either
+\begin{equation}\label{eq:star}
+ K\subseteq\left\{\begin{pmatrix}a & x\\ y & 0\end{pmatrix}
+ : a\in\C,\quad x\in\C^{1\times(e-1)},\quad y\in\C^{(b-1)\times 1}\right\},
+\end{equation}
+or \(b=e=3\) and \(K=\Lambda\A_3\) for a positive diagonal matrix
+\(\Lambda\), where \(\A_3\) is the space of skew-symmetric
+\(3\times3\) matrices.
+\end{lemma}
+
+\begin{proof}
+The ranges of the matrices in \(K\) span \(\C^b\), and the common
+kernel is zero, since both local supports are full. Thus \(K\)
+is \emph{reduced}. Its maximum rank must be two. In a space of
+maximum rank one, all ranges lie in one line or all kernels contain
+a common hyperplane~\cite[Sec.~1]{Pazzis}.
+
+By Proposition~1.1 of~\cite{Pazzis}, a reduced space of maximum rank
+two with \(b,e\ge3\) is either equivalent to a subspace of
+\(\mathcal R(1,1)\) or primitive. The first alternative means that
+there are a hyperplane \(H\subset\C^e\) and a line \(L\subset\C^b\)
+such that \(XH\subseteq L\) for every \(X\in K\). Choose the first
+domain vector normal to \(H\) and the first range vector along \(L\).
+Completing these to orthonormal bases gives~\eqref{eq:star}.
+
+Over \(\C\), Atkinson's classification of primitive
+spaces~\cite{Atkinson} gives \(b=e=3\) and \(K=P\A_3 Q\) for
+invertible \(P,Q\) in the second case
+(see also~\cite[Sec.~1]{Pazzis}). For any invertible \(R\),
+\(R\A_3R^{\trans}=\A_3\). Taking \(R=Q^{-\trans}\) gives
+\(K=(PQ^{-\trans})\A_3\). Write a singular value decomposition
+\(PQ^{-\trans}=U\Lambda V^*\). Applying the same identity with
+\(R=V^*\) gives
+\[
+ K=U\Lambda V^*\A_3=U\Lambda\A_3 V^{\trans}.
+\]
+We can remove \(U\) and \(V^{\trans}\) by local unitaries, leaving
+the positive diagonal factor \(\Lambda\).
+\end{proof}
+
+\paragraph{One-row-and-one-column supports.}
+Let \(b_0,e_0\) be the first basis vectors in~\eqref{eq:star}.
+The inclusion there means exactly that
+\[
+ K\subseteq (\C b_0\otimes E)+(B\otimes\C e_0),
+\]
+which is the hypothesis of Tang et al.~\cite[Eq.~(4.1) and Theorem~4.1]{Tang}. Their theorem gives
+\eqref{eq:ssa} even for correlated mixed extensions.
+
+For channels this support condition has a simple interpretation.
+If \(VA\) lies in the displayed subspace, put
+\(L=(I_B\otimes\langle e_0|)V\). The component of \(V\) orthogonal
+to \(B\otimes\C e_0\) has range in \(\C b_0\otimes e_0^\perp\).
+The partial trace removes the cross terms, so \(V^*V=I_A\) gives
+\[
+ \Phi(\tau)=L\tau L^*+\Tr\bigl((I_A-L^*L)\tau\bigr)\proj{b_0}.
+\]
+Conversely, for any contraction \(L\colon A\to B\) this channel
+has an isometry \(Vx=Lx\otimes e_0+b_0\otimes\sqrt{I_A-L^*L}\,x\)
+with \(E=\C e_0\oplus A\). For these rank-one-reset channels
+with \(\dim A,\dim B\ge2\),
+Pullagurla~\cite[Theorem~2(a)]{Pullagurla} proves additivity of
+the minimum output R\'enyi entropy with every partner for
+\(1\le p\le\infty\), including~\eqref{eq:moe} at \(p=1\).
+
+\subsection{The scaled skew-symmetric case \texorpdfstring{\(K=\Lambda\A_3\)}{K = Lambda A3}}
+
+Every matrix in \(K=\Lambda\A_3\) has zero diagonal. Its six
+remaining positions give six blocks of \(Z\). We use the following
+bound, proved in Section~\ref{sup:curvature}.
+
+\begin{lemma}[Six blocks]\label{lem:six}
+Let \(Z=[Z_{ij}]_{i,j=1}^3\) have zero diagonal blocks and \(\hs{Z}=1\).
+Let \(L\) be a real \(3\times3\) matrix with \(|L_{ij}|=\hs{Z_{ij}}\)
+for all \(i,j\) and \(L_{ij}L_{kj}\le0\) in each column \(j\), where
+\(\{i,k,j\}=\{1,2,3\}\). Then
+\begin{equation}\label{eq:six}
+ \ent{Z}\ge\ent{L}+\sum_{i\ne j}\hs{Z_{ij}}^2\ent{Z_{ij}}.
+\end{equation}
+\end{lemma}
+
+Taking all six norms with positive signs can give a false lower
+bound. Up to row and column permutations and sign changes, the
+example of Pullagurla~\cite[Theorem~4 and p.~17]{Pullagurla} is
+\[
+ M=\begin{pmatrix}0 & 1 & -1\\ -1 & 0 & 1\\ 1 & -1 & 0\end{pmatrix},\qquad
+ M_+=\begin{pmatrix}0 & 1 & 1\\ 1 & 0 & 1\\ 1 & 1 & 0\end{pmatrix}.
+\]
+The eigenvalues of \(MM^*\) are \(3,3,0\), while those of
+\(M_+M_+^*\) are \(4,1,1\). Thus
+\(\ent{M}-\ent{M_+}=\tfrac13\log(16/27)<0\).
+For \(Z=M/\sqrt6\) the signed choice \(L=Z\) gives equality
+in~\eqref{eq:six}. Opposite signs in each column are one sufficient
+choice. Changing the sign of a whole row preserves all moduli and
+singular values, so other choices work as well.
+
+\paragraph{Proof of~\textup{(1B)} for \(K=\Lambda\A_3\).}
+Write \(\Lambda=\diag(d_1,d_2,d_3)\) with \(d_i>0\). Take the cyclic
+order \(\mathcal I=\{(1,2),(2,3),(3,1)\}\) and the orthonormal basis
+\[
+ K_{ij}=\frac{d_i E_{ij}-d_j E_{ji}}{\sqrt{d_i^2+d_j^2}}\qquad ((i,j)\in\mathcal I).
+\]
+Expand \(Z=\sum_{(i,j)\in\mathcal I}K_{ij}\otimes Y_{ij}\) and set
+\(p_{ij}=\hs{Y_{ij}}^2\). The two blocks at \(ij\) and \(ji\) are
+scalar multiples of \(Y_{ij}\). Their squared norms are
+\(d_i^2p_{ij}/(d_i^2+d_j^2)\) and \(d_j^2p_{ij}/(d_i^2+d_j^2)\),
+which sum to \(p_{ij}\). Choose
+\(L=\sum_{(i,j)\in\mathcal I}\sqrt{p_{ij}}\,K_{ij}\).
+Then \(L\) belongs to \(K\), and the cyclic order gives opposite
+signs in each column whenever both entries are nonzero.
+Lemma~\ref{lem:six} now gives
+\begin{equation}\label{eq:filtered}
+ \ent{Z}\ge\ent{L}+\sum_{(i,j)\in\mathcal I}p_{ij}\ent{Y_{ij}}.
+\end{equation}
+Measuring \(BE\) in the basis \(K_{ij}\) gives the ensemble
+\(\{p_{ij},Y_{ij}/\sqrt{p_{ij}}\}\) on \(DF\), omitting zero weights.
+The sum in~\eqref{eq:filtered} is therefore at least
+\(\EF(D:F)_\zeta\).
+
+To estimate the first term, we seek an ensemble of \(\zeta_{BE}\)
+in which every vector has the same three probabilities \(p_{ij}\)
+in this basis. Only two probabilities are independent. Apply
+Tang et al.~\cite[Lemma~4.3]{Tang} to \(\zeta_{BE}\) with observables
+\(\proj{K_{12}}\) and \(\proj{K_{23}}\). The resulting ensemble satisfies
+\[
+ \zeta_{BE}=\sum_s t_s\proj{x_s},\qquad x_s\in K,\qquad
+ |\langle K_{ij},x_s\rangle|^2=p_{ij}\quad ((i,j)\in\mathcal I),
+\]
+since \(p_{31}=1-p_{12}-p_{23}\). For each \(x_s\), write its
+coefficients as \(\sqrt{p_{ij}}e^{\ii\varphi_{ij}}\), assigning
+arbitrary phases to zero entries. Solve
+\(\theta_i+\theta_j=\varphi_{ij}\) on the three edges by taking
+\(2\theta_1=\varphi_{12}+\varphi_{31}-\varphi_{23}\) and cyclic
+permutations. For \(U=\diag(e^{\ii\theta_1},e^{\ii\theta_2},e^{\ii\theta_3})\)
+the coefficient matrix of \(x_s\) is \(ULU^{\trans}\).
+Every ensemble member thus has entropy \(\ent{L}\), which proves
+\(\ent{L}\ge\EF(B:E)_\zeta\). Together with~\eqref{eq:filtered} this
+establishes \textup{(1B)} subject to Lemma~\ref{lem:six}.
+
+\subsection{Proof of the six-block entropy bound}\label{sup:curvature}
+
+Pad the block rows and columns of \(Z\) with zeros to make all
+blocks square of the same order. This preserves all nonzero singular
+values, both of \(Z\) and of the individual blocks.
+Lemma~\ref{lem:scalar}(ii) allows the six scalars to vary freely.
+To obtain~\eqref{eq:six} we must fix their moduli at the six block norms.
+
+Let \(p=(p_{ij})_{i\ne j}\) be six nonnegative numbers. Their sum
+need not be one. Choose a real \(3\times3\) matrix \(L\) with
+\(L_{jj}=0\) and \(|L_{ij}|^2=p_{ij}\) for \(i\ne j\).
+In each column \(j\), choose the signs so that \(L_{ij}L_{kj}\le0\)
+for the two rows \(i,k\) distinct from \(j\). Define
+\begin{equation}\label{eq:curvfun}
+ R=LL^{\trans},\qquad \mathcal F(p)=g(R)-\sum_{i\ne j}\phi(p_{ij}).
+\end{equation}
+The products in each column are fixed by the moduli, so \(R\)
+does not depend on which of the two entries receives a minus sign.
+We will use two properties.
+\begin{enumerate}
+ \item For every complex \(3\times3\) matrix \(Z\) with the same
+ entry moduli as \(L\), we have \(G(Z)\le G(L)\).
+ \item The function \(\mathcal F(p)\) is concave on \(\R_{\ge 0}^6\).
+\end{enumerate}
+
+First suppose both properties hold. Take \(p_{ij}=\hs{Z_{ij}}^2\)
+for the blocks in Lemma~\ref{lem:six}, initially with all \(p_{ij}>0\).
+Since \(\Tr R=\sum_{i\ne j}p_{ij}\), the terms in \(t\log t\)
+cancel when we scale \(p\) by \(t>0\), giving
+\(\mathcal F(tp)=t\mathcal F(p)\). A supporting affine functional
+from above at \(p\) therefore agrees with \(\mathcal F\) along the
+ray through \(p\), so its constant term vanishes. For some
+\(\gamma\in\R^6\) we have
+\[
+ \mathcal F(q)\le\gamma\cdot q\quad (q\ge 0),\qquad \mathcal F(p)=\gamma\cdot p.
+\]
+For a scalar tuple \(z\) with squared moduli \(q\), property~(1)
+gives \(J_0(z)\le\mathcal F(q)-\gamma\cdot q\le0\) for
+\(\cost=\diag(\gamma)\). Equality holds for the six entries of \(L\),
+which form a unit tuple. Lemma~\ref{lem:scalar}(ii) now yields
+\[
+ G(Z)-\sum_{i\ne j}G(Z_{ij})\le\gamma\cdot p=G(L)-\sum_{i\ne j}\phi(p_{ij}),
+\]
+which gives~\eqref{eq:six} by the identity for \(G\) in
+Section~\ref{sup:reduction}. Normalized tuples with all blocks nonzero
+are dense. Continuity, with the convention for zero blocks in that
+section, proves the general case.
+
+\paragraph{Optimal phase assignment.}
+
+Each pair of rows has only one common allowed column. Thus for a
+scalar matrix \(Z\) as in property~(1), \(ZZ^*\) has the same
+diagonal entries and off-diagonal moduli as \(R\). All off-diagonal
+entries of \(R\) are nonpositive.
+
+Fix \(\varepsilon>0\) and set \(A=R+\varepsilon I\).
+We compare \(A\) with \emph{any} Hermitian matrix \(B\) obtained by
+changing the off-diagonal phases of \(A\). For every \(v\in\C^3\),
+\(v^*Bv\ge |v|^{\trans}A|v|\), with entrywise moduli, so \(B>0\).
+For \(t\ge0\) the two determinant expansions agree except for the
+two cyclic products. Hence
+\[
+ \det(B+tI)-\det(A+tI)
+ =2\Re(B_{12}B_{23}B_{31})+2|A_{12}A_{23}A_{31}|\ge 0.
+\]
+For \(x\ge0\), integrating up to a finite endpoint and taking the
+limit gives
+\begin{equation}\label{eq:xlogx}
+ x\log x=x+\int_0^\infty\left(\frac{x}{1+t}-\log(1+x/t)\right)\dd t
+\end{equation}
+Since \(\Tr A=\Tr B\), subtracting the two trace formulas gives
+\[
+ g(A)-g(B)=\int_0^\infty\log\frac{\det(B+tI)}{\det(A+tI)}\dd t\ge 0.
+\]
+Taking \(B=ZZ^*+\varepsilon I\) and letting \(\varepsilon\downarrow0\)
+proves property~(1). We will also use the comparison at positive
+\(\varepsilon\) to bound a second derivative.
+
+\paragraph{Second variation along a line.}
+
+For property~(2) we follow the decomposition into column weights
+and directions and the weighted Cauchy--Schwarz argument of
+Adesso and Fang~\cite[App.~C, Lemma~9, Eq.~(C1) in the PDF]{AF}.
+Here the three columns lie in different coordinate planes.
+To prove the resulting column estimate we vary the phases of \(A\)
+and compare two operators on real skew-symmetric matrices.
+
+Keep \(\varepsilon>0\) fixed and suppose all six \(p_{ij}>0\).
+Let \(\Ls=D\log_A\) be the Fr\'echet derivative of the logarithm
+at \(A\), extended by complex linearity from Hermitian matrices to
+all \(3\times3\) matrices. For \(\Ls\) and its inverse
+\(\Omega=\Ls^{-1}\) we have
+\begin{equation}\label{eq:diffLog}
+ \Ls(H)=\int_0^\infty(A+tI)^{-1}H(A+tI)^{-1}\dd t,\qquad
+ \Omega(H)=\int_0^1 A^s H A^{1-s}\dd s.
+\end{equation}
+In an eigenbasis of \(A\), the two integrals act on entry \(ik\)
+by multiplication by \(1/m(a_i,a_k)\) and \(m(a_i,a_k)\), respectively.
+Here the \(a_i\) are the eigenvalues of \(A\) and
+\(m(a,b)=(a-b)/(\log a-\log b)\) is the logarithmic mean, with
+\(m(a,a)=a\).
+
+For \(i<k\), put \(\kappa_{ik}=-(\log A)_{ik}\).
+All off-diagonal entries of \(A\) are strictly negative. The cofactor
+formula then gives \((A+tI)^{-1}_{ik}>0\) for every \(t\ge0\).
+Integrating this entry in \(t\) gives \(\kappa_{ik}>0\).
+
+Vary \(p\) along a line, keeping the signs in \(L\) fixed.
+Write column \(j\) of \(L\) as \(\sqrt{w_j}\,v_j\), where
+\(w_j=p_{ij}+p_{kj}\) and \(v_j\) is a real unit vector in the plane
+of the allowed coordinates \(i<k\) distinct from \(j\).
+Choose a unit vector \(v_j^\perp\) in this plane orthogonal to \(v_j\).
+At the point of differentiation write
+\[
+ \dot w_j=w_j t_j,\qquad
+ \dot v_j=\tfrac{1}{2}\eta_j v_j^\perp,\qquad
+ u_j=2|(v_j)_i(v_j)_k|,\qquad
+ \kappa_j=\kappa_{ik}.
+\]
+Differentiating \(p_{lj}=w_j(v_j)_l^2\) yields
+\begin{align*}
+ \sum_{l=i,k}\frac{\dot p_{lj}^2}{p_{lj}}&=w_j(t_j^2+\eta_j^2),\\
+ \frac{\dd^2}{\dd t^2}\sqrt{p_{ij}p_{kj}}
+ &=-\frac{\sqrt{p_{ij}p_{kj}}}{4}
+   \left(\frac{\dot p_{ij}}{p_{ij}}-\frac{\dot p_{kj}}{p_{kj}}\right)^2
+  =-\frac{w_j\eta_j^2}{2u_j}.
+\end{align*}
+The diagonal of \(A\) is affine, and \(A_{ik}=-\sqrt{p_{ij}p_{kj}}\).
+Hence \(\Tr\ddot A=0\), and the entries \(ik,ki\) together contribute
+\(-w_j\kappa_j\eta_j^2/u_j\) to \(\Tr((\log A)\ddot A)\).
+Differentiating \(g(A)\) twice therefore gives
+\begin{equation}\label{eq:curv}
+ \left(g(A)-\sum_{i\ne j}\phi(p_{ij})\right)''
+ =\Tr\bigl(\dot A\Ls(\dot A)\bigr)
+  -\sum_{j=1}^3 w_j\bigl(t_j^2+(1+\kappa_j/u_j)\eta_j^2\bigr).
+\end{equation}
+
+For any real symmetric matrix \(H\),
+\begin{equation}\label{eq:dot}
+ \Tr(\dot A H)=\sum_{j=1}^3 w_j
+  \bigl(t_j\,v_j^{\trans}Hv_j+\eta_j\,(v_j^\perp)^{\trans}Hv_j\bigr).
+\end{equation}
+We will prove the column estimate
+\begin{equation}\label{eq:column}
+ \sum_{j=1}^3 w_j\left((v_j^{\trans}Hv_j)^2
+  +\frac{u_j}{u_j+\kappa_j}\bigl((v_j^\perp)^{\trans}Hv_j\bigr)^2\right)
+ \le\Tr\bigl(H\Omega(H)\bigr).
+\end{equation}
+To see why this suffices, take \(H=\Ls(\dot A)\), so
+\(\Omega(H)=\dot A\). Weighted Cauchy--Schwarz in~\eqref{eq:dot},
+followed by~\eqref{eq:column}, gives
+\[
+ |\Tr(\dot A H)|^2
+ \le\left(\sum_{j=1}^3 w_j\bigl(t_j^2+(1+\kappa_j/u_j)\eta_j^2\bigr)\right)
+    \Tr(\dot A H).
+\]
+The quantity \(\Tr(\dot A H)\) is nonnegative because \(\Ls\) is
+positive as an operator for the trace inner product. If it is positive,
+divide by it. If it vanishes, the desired sign in~\eqref{eq:curv} is
+immediate. In both cases the second derivative is nonpositive.
+
+\paragraph{Operator lower bound from phase variations.}
+
+On the real skew-symmetric \(3\times3\) matrices use the inner product
+\(\ip{Z}{W}_{\rm a}=\sum_{i<k}Z_{ik}W_{ik}
+=\tfrac12\Tr(Z^{\trans}W)\). Since \(A\) is real symmetric,
+\eqref{eq:diffLog} shows that \(\Ls\) and \(\Omega\) preserve real
+matrices and commute with transposition (use \(s\mapsto1-s\) for
+\(\Omega\)). Thus they are inverses on the real skew-symmetric
+matrices as well. For each such \(Z\), let \(B(t)\) be Hermitian with
+the same diagonal as \(A\) and upper entries
+\[
+ B_{ik}(t)=A_{ik}\exp(\ii t Z_{ik}/A_{ik})\qquad (i<k).
+\]
+Then \(B(0)=A\), \(B'(0)=\ii Z\), and
+\(B''_{ik}(0)=-Z_{ik}^2/A_{ik}\) for \(i<k\).
+The determinant comparison above applies to \(B(t)\) at this same
+\(\varepsilon>0\), so \(g(B(t))\le g(A)\). Its second derivative
+at zero is
+\[
+ \Tr\bigl((\ii Z)\Ls(\ii Z)\bigr)+\Tr\bigl((\log A)B''(0)\bigr).
+\]
+The first term is \(2\ip{Z}{\Ls Z}_{\rm a}\).
+Using \(A_{ik}=R_{ik}<0\) in the second term and dividing by two yields
+\[
+ 0\ge\ip{Z}{\Ls Z}_{\rm a}-\sum_{i<k}\frac{\kappa_{ik}}{|R_{ik}|}Z_{ik}^2.
+\]
+Both operators in this quadratic form comparison are positive
+definite. Inversion reverses their order on the skew-symmetric space,
+giving
+\begin{equation}\label{eq:skew}
+ \diag_{i<k}\bigl(|R_{ik}|/\kappa_{ik}\bigr)\le\Omega.
+\end{equation}
+
+\paragraph{Proof of the column estimate.}
+
+Let \(H\) be real symmetric, set \(Z=AH-HA\), and define
+\(\T(Y)=AY+YA\). The matrix \(Z\) is skew-symmetric.
+For \(a,b>0\), the arithmetic--geometric mean inequality applied to
+\(a^s b^{1-s}\) and \(a^{1-s}b^s\), followed by integration, gives
+\(m(a,b)\ge\sqrt{ab}\). Equivalently,
+\[
+ a+b-2m(a,b)\le\frac{(a-b)^2}{a+b+2m(a,b)}.
+\]
+In a real orthonormal eigenbasis of \(A\), multiply this inequality for
+\(a=a_i,b=a_k\) by \(H_{ik}^2\) and sum over \(i<k\). Since the
+diagonal terms on the left cancel and \(Z_{ik}=(a_i-a_k)H_{ik}\),
+we obtain
+\begin{equation}\label{eq:logmean}
+ \Tr(AH^2)-\Tr\bigl(H\Omega(H)\bigr)
+ \le\ip{Z}{(\T+2\Omega)^{-1}Z}_{\rm a}.
+\end{equation}
+
+Include the three fixed columns \(\sqrt{\varepsilon}\,e_i\) in
+the list of \(\sqrt{w_j}\,v_j\). Thus \(A=\sum_j w_jv_jv_j^{\trans}\).
+We will prove the slightly stronger version of~\eqref{eq:column}
+that includes the terms \(w_j(v_j^{\trans}Hv_j)^2\) for the fixed
+columns as well. Write
+\[
+ Hv_j=(v_j^{\trans}Hv_j)v_j+h_j,\qquad h_j\in\{v_j\}^{\perp}.
+\]
+Let \(B_j\) act on the plane \(\{v_j\}^{\perp}\subset\R^3\).
+For a moving column it is the identity except in the unit direction
+\(v_j^\perp\) chosen above, where its eigenvalue is
+\(\kappa_j/(u_j+\kappa_j)\). For a fixed column take \(B_j=I\).
+The difference between \(\Tr(AH^2)=\sum_j w_j\|Hv_j\|^2\) and the
+augmented left side of~\eqref{eq:column} is then
+\(\sum_j w_j\langle h_j,B_jh_j\rangle\). It suffices to bound the
+right side of~\eqref{eq:logmean} by this sum.
+
+For \(x\in\{v_j\}^{\perp}\), put
+\(T_j x=v_jx^{\trans}-xv_j^{\trans}\). With the inner product
+\(\ip{\cdot}{\cdot}_{\rm a}\), the adjoint satisfies \(T_j^*Y=-Yv_j\)
+for skew-symmetric \(Y\). Expanding \(AH-HA\) gives
+\(Z=\sum_j w_j T_jh_j\). We claim that on the skew-symmetric space
+\begin{equation}\label{eq:wedge}
+ \sum_j w_j T_j B_j^{-1} T_j^*
+ =\T+2\diag_{i<k}\bigl(|R_{ik}|/\kappa_{ik}\bigr)\le\T+2\Omega.
+\end{equation}
+Indeed, \(T_j T_j^*Y=v_jv_j^{\trans}Y+Yv_jv_j^{\trans}\), so the
+identity parts of \(B_j^{-1}\) give \(\T\) after summation.
+The remaining part for column \(j\) is \(u_j/\kappa_j\) times the
+projection onto \(v_j^\perp\). The matrix \(T_jv_j^\perp\) is a
+signed unit vector in coordinate \(ik\) for our skew-symmetric
+inner product. Thus the contribution in that coordinate is
+\(w_j u_j/\kappa_j=2|R_{ik}|/\kappa_{ik}\). This proves the equality,
+and~\eqref{eq:skew} gives the inequality.
+
+Finally put \(Y=(\T+2\Omega)^{-1}Z\). Applying Cauchy--Schwarz
+to \(Z=\sum_j w_j T_jh_j\) and using~\eqref{eq:wedge} gives
+\begin{align*}
+ |\ip{Z}{Y}_{\rm a}|^2
+ &\le\left(\sum_j w_j\|B_j^{1/2}h_j\|^2\right)
+    \left(\sum_j w_j\|B_j^{-1/2}T_j^*Y\|^2\right)\\
+ &\le\left(\sum_j w_j\langle h_j,B_j h_j\rangle\right)\ip{Z}{Y}_{\rm a}.
+\end{align*}
+Since \(\ip{Z}{Y}_{\rm a}\ge0\), it is at most
+\(\sum_j w_j\langle h_j,B_jh_j\rangle\). Substitution
+in~\eqref{eq:logmean} gives the augmented estimate, hence
+\eqref{eq:column}.
+
+We have proved that the second derivative in~\eqref{eq:curv} is
+nonpositive along every line in the positive orthant. Letting
+\(\varepsilon\downarrow0\) in the concavity inequality proves
+property~(2) for positive masses. Continuity of \(x\log x\) at
+zero extends it to the closed orthant. This completes the proof
+of Lemma~\ref{lem:six}.
+
+\section{Variational framework and Gram-matrix comparison}\label{sup:setup}
+
+For diagonal blocks, let \(z_j\) collect the \(j\)th diagonal entries
+of all the \(Y_e\). Permuting rows and columns writes \(\K Y\) as a
+direct sum of \(\K z_j\). Since \(\K\) is an isometry, the terms in
+\(\log |z_j|^2\) cancel in~\eqref{eq:objective}, giving
+\[
+ J_0(Y)=\sum_{j:\,|z_j|>0}|z_j|^2 J_0(z_j/|z_j|),
+ \qquad \sum_j|z_j|^2=|Y|^2 .
+\]
+This proves~\eqref{eq:scalar} for diagonal tuples. To prove
+Lemma~\ref{lem:scalar} in general we will approach the supremum
+over \emph{all} block sizes by tuples close to diagonal ones and
+control the error uniformly in the size. The freedom to change
+size lets us compare a tuple with a perturbation of two copies of it.
+
+We follow the proof of the variational reduction of Adesso and
+Fang~\cite[Theorem~10 and Apps.~D--G]{AF}. They treat four blocks
+in a \(2\times2\) array with a separate positive semidefinite
+variable. In part~\textup{(i)} we need arbitrary orthonormal
+coefficients \(K_0,K_1\) and a Hermitian cost \(\cost\) that can
+couple the two blocks. In part~\textup{(ii)} we have six positions
+on a cycle and a diagonal cost. We describe both cases in the same
+notation to show where these differences enter.
+
+\subsection{Row--column incidence and link graph}
+
+Add zeros so that every \(Y_e\) is \(n\times n\).
+In Fig.~\ref{fig:cycle}, \(Y_e\) is the edge joining row \(i(e)\) to
+column \(j(e)\). In case (i)
+there is only one row and one column in this graph, regardless of the
+sizes of \(K_0,K_1\). In case (ii) the edge \(ij\) has endpoints \(i,j\).
+In both cases \(\K Y=\sum_e K_e\otimes Y_e\) with orthonormal
+coefficients \(K_e\), taking \(K_{ij}=E_{ij}\) in case (ii).
+
+We will compare blocks in the same row or column. To list the pairs,
+draw a second graph \(\mathcal H\), now with one vertex for each \(Y_e\).
+Join two blocks in the same row by a \emph{row link} and two in the
+same column by a \emph{column link}. In part~\textup{(i)}, the two links
+between \(Y_0\) and \(Y_1\) are distinct. In part~\textup{(ii)}
+the graph is the cycle
+\[
+ 12\xrightarrow{\rm col}32\xrightarrow{\rm row}31
+ \xrightarrow{\rm col}21\xrightarrow{\rm row}23
+ \xrightarrow{\rm col}13\xrightarrow{\rm row}12 .
+\]
+In either case deleting any one column link leaves a tree.
+
+Write \(A_e=Y_eY_e^*\) and \(B_e=Y_e^*Y_e\). We use maps
+\(SY=\sum_e M_e\otimes Y_e\) with \(\Tr(M_e^*M_f)=q_e\delta_{ef}\).
+For the Hilbert--Schmidt adjoint \(S^*\), we have
+\((S^*SY)_e=q_eY_e\), where \(q_e=0\) for unused blocks. Put
+\begin{equation}\label{eq:Fs}
+ F_S(Y)=G(SY)-\sum_e q_e G(Y_e).
+\end{equation}
+For example, \(J_0(Y)=F_{\K}(Y)-\ip{Y}{\cost Y}\) and all the \(q_e\)
+for \(\K\) equal one. Each \(F_S\) is homogeneous of degree two since
+the logarithms of the scale cancel. It is additive under direct sums
+taken component by component. The same holds for \(\ip{Y}{\cost Y}\).
+
+Here and below \(\op{\cdot}\) is the operator norm, \(\hs{\cdot}\) the
+Hilbert--Schmidt norm and \(\trn{\cdot}\) the trace norm.
+
+\subsection{Regularized objective functional}
+
+We modify the objective in three ways, following~\cite[App.~D]{AF}.
+The first makes the full matrix invertible when the individual
+blocks are invertible. The second controls how small a Gram matrix
+can be relative to its neighbor. The third lets us test each pair
+separately.
+
+\paragraph{Invertibility flag.}
+We change the \(K_e\) slightly. Fix \(0<a<1/2\) and take
+two auxiliary spaces with orthonormal bases indexed by the edges
+and one extra symbol \(*\). Replace \(K_e\) by
+\begin{equation}\label{eq:flags}
+ K_e^{(a)}=K_e\otimes w_e v_e^*,\qquad
+ w_e=\sqrt{1-a}\,e_*+\sqrt a\,e_e,\qquad
+ v_e=\sqrt{1-a}\,f_*+\sqrt a\,f_e .
+\end{equation}
+Let \(S_a\) be the resulting isometry. In a compact singular value
+decomposition \(K_e=L_e\Sigma_e R_e^*\), concatenate the columns of
+\(L_e\otimes w_e\) to form \(L_a\), and those of \(R_e\otimes v_e\) to form \(R_a\).
+Both \(L_a^*L_a\) and \(R_a^*R_a\) are at least \(aI\). For example,
+\[
+ \left\|\sum_e (L_e\otimes w_e)x_e\right\|^2
+  =(1-a)\left\|\sum_e L_e x_e\right\|^2+a\sum_e\|x_e\|^2.
+\]
+With identity factors understood,
+\[
+ S_aY=L_a\left(\bigoplus_e \Sigma_e\otimes Y_e\right)R_a^* .
+\]
+We can restrict the two coefficient spaces to \(\ran L_a\) and \(\ran R_a\).
+This removes only zero singular values. Each space has dimension
+\(\sum_e\rank K_e\), so the restricted \(L_a,R_a\) are square and
+invertible. Thus \(S_aY\) is invertible whenever every \(Y_e\) is.
+In part~\textup{(ii)}, the left ranges associated with different
+rows remain orthogonal, as do the right ranges associated with
+different columns. In part~\textup{(i)} there is just one row and
+one column.
+
+\paragraph{Gram-comparison penalty.}
+At a row shared by \(e,f\), an eigenvector of \(A_e\) with a small
+eigenvalue could have a large expectation in \(A_f\). We add a term
+to control how often this happens. The same issue arises for \(B_e,B_f\)
+at a column. Fix \(\alpha=1/64\). We only need \(0<\alpha<1/32\).
+At each row link take the pair \((A_e,A_f)\),
+and at each column link the pair \((B_e,B_f)\). Sum over both orders
+of every pair. Put \(m(D,E)=g(D+E)-g(D)-g(E)\) and
+\begin{equation}\label{eq:penalty}
+ P(Y)=\sum_{(D,E)}\int_0^1 m(D,tE)t^{-1-\alpha}\dd t .
+\end{equation}
+For \(D,E>0\) the gradient in \(D\) is \(\log(D+E)-\log D\ge0\).
+By symmetry and continuity \(m\) is increasing in both arguments even
+at singular matrices. For \(d=\Tr D\), \(e'=\Tr E\), concavity of entropy gives
+\begin{equation}\label{eq:mix}
+ 0\le m(D,E)\le\phi(d+e')-\phi(d)-\phi(e').
+\end{equation}
+For each integrand, \(m(D,tE)=F_S(Y)-t\log t\,\Tr E\) with
+\(S\) the horizontal concatenation \([Y_e,\sqrt t\,Y_f]\) at a row link
+or the vertical concatenation at a column link.
+
+\paragraph{Pairwise variational probes.}
+In each test, \(r\) controls how much we mix two blocks, and \(c\)
+sets their relative weights. In Section~\ref{sup:freq} we will
+differentiate in \(r\) and take a Fourier transform in \(c\).
+
+Fix an ordering \((e,f)\) of each link. For \(c\in\R\), \(0<r<1/2\) let
+\(u,v>0\), \(u^2+v^2=1\), \(u/v=e^{c/2}\). At a row link and a column link,
+respectively, use
+\begin{align}
+ S_{\rm r}Y&=G_r\diag(uY_e,vY_f),
+ &G_r&=\begin{pmatrix}1&r\\0&1\end{pmatrix},\label{eq:rprobe}\\
+ S_{\rm c}Y&=\diag(uY_e,vY_f)V_r,
+ &V_r&=\begin{pmatrix}1&r\\r&1\end{pmatrix}^{1/2}.\label{eq:cprobe}
+\end{align}
+The \(2\times2\) matrices act on the block labels. The nonzero weights
+in~\eqref{eq:Fs} are \((u^2,(1+r^2)v^2)\) for \(S_{\rm r}\) and \((u^2,v^2)\)
+for \(S_{\rm c}\). For each link take the corresponding map \(S\) and set
+\[
+ Q(Y)=\sum_{\text{links}}\int_{\R}\int_0^{1/2}
+          F_S(Y)\dd r\,e^{-|c|}\dd c .
+\]
+For \(0<\epsilon\le1\) we maximize
+\begin{equation}\label{eq:reg}
+ J(Y)=F_{S_a}(Y)-\ip{Y}{\cost Y}+\epsilon\bigl(P(Y)+Q(Y)\bigr).
+\end{equation}
+
+\subsection{Uniform approximation and boundedness}
+
+We check that
+\begin{equation}\label{eq:close}
+ |J(Y)-J_0(Y)|\le o_{a,\epsilon\downarrow0}(1)\,|Y|^2
+ \qquad\text{uniformly in }n.
+\end{equation}
+All terms in \(J\) are homogeneous of degree two and additive
+under direct sums. For \(P\) this follows from
+\(m(bD,bE)=b\,m(D,E)\) for \(b\ge0\). They are also invariant under
+\(Y_e\mapsto L_{i(e)}Y_e R_{j(e)}^*\) for unitary \(L_i,R_j\).
+Indeed, only blocks with a common left or right action are mixed
+on that side. In the cost term, \(\cost_{ef}\ne0\) requires the
+same row \emph{and} the same column.
+
+Take \(|Y|=1\). In~\eqref{eq:penalty}, \(m(D,tE)=O(t(1+|\log t|))\)
+by~\eqref{eq:mix}, so \(P\) stays bounded. For \(S_{\rm r}\) set the
+off-diagonal blocks of the right Gram matrix to zero. This leaves
+\(q_eB_e,q_fB_f\) on the diagonal. For \(S_{\rm c}\) do the same to the
+left Gram matrix, leaving \(q_eA_e,q_fA_f\). In both cases we have
+averaged the matrix and its conjugate by \(\diag(I,-I)\).
+This changes \(g\) by at most the trace times \(\log 2\). On the diagonal
+the terms \(q_eG(Y_e)\) cancel in \(F_S\). The remaining terms
+\(\phi(q_e)\hs{Y_e}^2\) are bounded, so \(Q\) is bounded too.
+
+Before restricting the coefficient spaces, compare \(S_aY\) with
+\(\K Y\) embedded using
+\(e_*f_*^*\) for every edge. As unit vectors they are \(O(\sqrt a)\)
+apart. Take their left Gram matrices. Tracing out the row index of
+the coefficients gives \(\sum_e A_e\) for both, by orthonormality.
+So we can subtract \(S(\sum_e A_e)\) from both entropies. We now need
+only the difference of two conditional entropies with a first
+system of fixed dimension \(d\).
+
+For completeness, let \(\rho,\sigma\) be the two states and
+\(\delta=\trn{\rho-\sigma}/2=O(\sqrt a)\). If \(\delta>0\), normalize
+the positive and negative parts of \(\rho-\sigma\) to get states
+\(\rho_+\) and \(\rho_-\). We can then express the same state in two ways,
+\[
+  \frac{\rho+\delta\rho_-}{1+\delta}
+   =\frac{\sigma+\delta\rho_+}{1+\delta}.
+\]
+For a binary mixture with probabilities \(p,1-p\), the joint entropy
+exceeds the average by an amount in \([0,h(p)]\). The same holds for
+the marginal entropy, so the conditional entropy differs from its
+average by at most \(h(p)\). Applying this on the two sides of the last
+display and using \([-\log d,\log d]\) as the range of the conditional
+entropy bounds its change from \(\rho\) to \(\sigma\) by
+\[
+ 2\delta\log d+2(1+\delta)h\bigl(\delta/(1+\delta)\bigr).
+\]
+This proves~\eqref{eq:close}. To bound \(J_0\) itself, apply
+\eqref{eq:mix} successively, writing \(p_e=\Tr A_e\). For \(m\)
+blocks of total squared norm one,
+\[
+ 0\le g\Bigl(\sum_e A_e\Bigr)-\sum_e g(A_e)
+ \le -\sum_e p_e\log p_e\le\log m .
+\]
+The difference between \(G(\K Y)\) and \(g(\sum_e A_e)\) has
+absolute value at most \(\log d\) by the same conditional entropy
+bound. Hence \(|J_0(Y)|\le\log m+\log d+\op{\cost}\).
+
+Fix \(0<a<1/2\) and \(0<\epsilon\le1\). Define
+\[
+ c_n=\max\{J(Y): |Y|=1,\ Y_e\in\C^{n\times n}\},\qquad
+ c_*=\sup_{n\ge1}c_n .
+\]
+The maximum exists by continuity and the integral bounds just proved.
+We have \(c_*<\infty\). We will prove \(c_*=c_1\). The bounds
+in~\eqref{eq:Tbound} and~\eqref{eq:tail} must hold for all \(n\)
+with constants depending only on \(a,\epsilon,\alpha\), the \(K_e\)
+and \(\cost\). To derive them we first take local limits at a
+fixed maximizer.
+
+\subsection{Gram-matrix comparison along links}\label{sup:compare}
+
+Suppose two blocks share a row. We want to compare
+\(Y_eY_e^*\) and \(Y_fY_f^*\) in both directions. For a shared column we
+need the same comparison for \(Y_e^*Y_e\) and \(Y_f^*Y_f\). In this section
+\(D,E\) denote either pair, in either order. We will prove that
+\[
+ \Tr(E-RD)_+\le C R\exp(-c R^\alpha),\qquad R\ge2,
+\]
+at each fixed-size maximum. Here \(X_+\) is the positive part of
+a Hermitian matrix \(X\). This estimate will let us arrange \(E\le RD\)
+on all links at once by adding a small amount to each Gram matrix.
+
+\paragraph{Equality of kernels and reduction to invertible blocks.}
+
+Take a tuple attaining \(c_n\). If \(Y_e\) is singular, choose unit
+vectors \(x\in\ker Y_e^*\) and \(y\in\ker Y_e\). Replace \(Y_e\) by
+\(Y_e\pm sxy^*\), leaving the other blocks alone. Write \(Y_\pm\) for
+the two tuples. In both, \(A_e,B_e\) increase by \(s^2xx^*,s^2yy^*\).
+By homogeneity, \(J-c_n|Y|^2\) is nonpositive at both tuples.
+We average it over the two signs.
+
+Take \(S=S_a,S_{\rm r}\) or \(S_{\rm c}\).
+The mean of the two left Gram matrices of \(SY_\pm\) is
+\(X+s^2R\), where \(X=(SY)(SY)^*\) and \(R\ge0\) has bounded rank and
+trace \(q_e\). By convexity of \(g\) and~\eqref{eq:mix},
+\[
+ \tfrac12\bigl(G(SY_+)+G(SY_-)\bigr)
+ \ge g(X+s^2R)\ge g(X)+q_e s^2\log s^2+s^2g(R).
+\]
+The change in \(q_eG(Y_e)\) is exactly \(q_e s^2\log s^2\).
+Thus \(F_S\) drops by at most \(O(s^2)\) on average, uniformly in \(c,r\).
+The two quadratic terms in \(J-c_n|Y|^2\) change by \(O(s^2)\) on average.
+
+Now consider \(P(Y)\). If \(x\notin\ker A_f\) at a row link,
+\(m(A_e,tA_f)\) increases by
+at least a positive constant times \(s^2|\log s^2|\) on \(1/2\le t\le1\)
+for \(s\) small. In fact, for \(P=A_e+tA_f\) the coefficient of
+\(s^2\log s^2\) in \(g(P+s^2xx^*)-g(P)\) is
+\(\|\Pi_{\ker P}x\|^2<1\), whereas it is one for \(P=A_e\).
+To see the coefficient, split off \(\ker P\). The old positive
+eigenvalues change by \(O(s^2)\). Put \(u=\Pi_{\ker P}x\).
+If \(u=0\), the zero eigenvalues remain unchanged. Otherwise,
+restrict to \(\ran P\oplus\C u\). By the min--max principle,
+the unique eigenvalue \(\lambda_s\) emerging from zero is
+\(O(s^2)\). Taking the Schur complement of the positive block
+in \(P+s^2xx^*-\lambda_s I\) gives
+\[
+ \lambda_s=s^2\|u\|^2+O(s^4).
+\]
+For \(1/2\le t\le1\), the kernel is \(\ker A_e\cap\ker A_f\)
+and \(P\ge A_e+A_f/2\). Thus the gap above zero is uniform in
+\(t\) at this maximizer. The gap may depend on the
+maximizer, as may the range of admissible \(s\). All other contributions to
+\(P(Y)\) are nondecreasing.
+This contradicts maximality. The column argument with \(y\) is identical.
+Interchanging \(e,f\) proves equality of the left kernels within each
+row and of the right kernels within each column.
+
+Thus neighboring blocks have the same rank. Since the graph is
+connected and \(|Y|=1\), all blocks have the same positive rank.
+Deleting these kernels separately in each row and column leaves
+invertible square blocks of common order. The objective is preserved
+under independent choices of unitary bases for each row and column.
+For \(\ip{Y}{\cost Y}\) this holds because \(\cost_{ef}=0\) unless \(e,f\)
+share both endpoints. Padding back with zeroes shows that the reduced tuple is
+still a maximizer at its new order.
+
+\paragraph{Uniform operator bound on the penalty gradient.}
+
+For positive definite neighbors define
+\begin{equation}\label{eq:T}
+ T_D(E)=\int_0^\infty\bigl(\log(D+tE)-\log D\bigr)w(t)\dd t,\qquad
+ w(t)=t^{-1-\alpha}\min(1,t^{2\alpha-1}).
+\end{equation}
+This is the gradient in \(D\) of the two terms for one link. Indeed,
+by \(m(E,tD)=t\,m(D,E/t)\) their sum is
+\[
+ \int_0^1\frac{m(D,tE)+m(E,tD)}{t^{1+\alpha}}\dd t
+       =\int_0^\infty m(D,tE)w(t)\dd t .
+\]
+Near any fixed pair of positive definite matrices, \(m(D,tE)\) and
+its first two derivatives in \(D,E\) are \(O(t(1+|\log t|))\) as \(t\) tends
+to zero. Indeed, \(g(D+tE)-g(D)\) and its first two derivatives
+are \(O(t)\) there, and \(g(tE)=t g(E)+t\log t\,\Tr E\). This
+justifies differentiating inside~\eqref{eq:penalty}. The size of
+the neighborhood and the constants in these local estimates may
+depend on \(D,E\). We now prove the uniform bound
+\begin{equation}\label{eq:Tbound}
+ 0\le T_D(E)\le C_0 I
+\end{equation}
+for every maximizer after the common kernels have been removed.
+We first bound the derivative on a short interval of eigenvalues
+of \(D\). We then bound the terms between different intervals.
+
+Take singular bases for \(Y_e\) so that \(Y_e=D^{1/2}\), and let \(T_L,T_R\)
+be the derivatives~\eqref{eq:T} for its row and column neighbors in
+these bases. Both are positive semidefinite. Let \(\Pi\) be a spectral
+projection of \(D\) for \([\lambda,5\lambda/4]\), \(\xi\) a unit vector in
+its range and \(p=\xi\xi^*\). Write \(Y_\pm\) for the tuples obtained by replacing \(Y_e\) by
+\(D^{1/2}(I\pm\ii sp)\). The left Gram matrix gains
+\(s^2D^{1/2}pD^{1/2}\). The right one gains \(\pm sZ+s^2pDp\) with
+\(Z=\ii[D,p]\). The coefficient of \(s^2\) in the average of \(P(Y_\pm)\) is at least
+\begin{equation}\label{eq:band}
+ \ip{D^{1/2}\xi}{T_L D^{1/2}\xi}
+  +\ip{\xi}{D\xi}\ip{\xi}{T_R\xi}
+  -\Tr T_R ZD^{-1}Z .
+\end{equation}
+Indeed, with \(R_z=(D+zI)^{-1}\) and \(U_z=(D+tE+zI)^{-1}\),
+the negative second derivative in direction \(Z\) has integrand
+\[
+ \Tr(R_z ZR_z Z-U_z ZU_z Z)
+    \le 2\Tr (R_z-U_z)ZD^{-1}Z .
+\]
+Expand the difference in the two resolvent factors, then use
+\(0\le U_z\le R_z\le D^{-1}\) and integrate in \(z,t\).
+The Taylor coefficient includes a factor \(1/2\).
+
+We now bound the possible decrease in the other terms of
+\(J-c_n|Y|^2\) by \(C_1s^2\ip{\xi}{D\xi}+o(s^2)\) on average.
+Write \(M_e\) for the coefficient of \(Y_e\) in \(S=S_a,S_{\rm r}\)
+or \(S_{\rm c}\). We have \(\Tr M_eM_e^*=q_e\) and
+\begin{equation}\label{eq:framelow}
+ (SY)(SY)^*\ge a\, M_e M_e^*\otimes D .
+\end{equation}
+For \(S_a\) use \(R_a^*R_a\ge aI\) in the factorization in
+Section~\ref{sup:setup} following~\eqref{eq:flags}.
+For \(S_{\rm r}\) the right factor is the identity, and for \(S_{\rm c}\)
+we have \(V_r^2\ge I/2\). Write \(X=(SY)(SY)^*\) and
+\(T=M_eM_e^*\otimes D^{1/2}pD^{1/2}\). The average of the two full
+Gram matrices at \(Y_\pm\) is \(X+s^2T\). By convexity,
+\[
+ \tfrac12\sum_\pm G(SY_\pm)\ge g(X+s^2T)
+                \ge g(X)+s^2\Tr T(I+\log X).
+\]
+If \(q_e=0\), the map omits this block and \(F_S\) stays fixed.
+For \(q_e>0\), add
+\(\delta I\) to both sides of~\eqref{eq:framelow}, take logarithms,
+and pair with \(T\). Since
+\(\supp T\subseteq\supp(M_eM_e^*\otimes D)\),
+we can let \(\delta\downarrow0\) on this support. The part with
+\(I+\log D\) cancels the derivative of \(q_e G(Y_e)\) with respect
+to \(s^2\). The remaining coefficient is at least
+\[
+ \Tr\bigl(M_eM_e^*\log(a M_eM_e^*)\bigr)\,\ip{\xi}{D\xi}.
+\]
+The trace is bounded below uniformly since \(M_e\) has fixed size
+and bounded norm. We may integrate the bound before taking \(s\to0\). In the term
+\(q_eG(Y_e)\) only \(q_e\) depends on \(c,r\). Averaging over both signs gives the same type of bound for the
+two quadratic terms since \(\hs{D^{1/2}p}^2=\ip{\xi}{D\xi}\).
+
+Maximality bounds \(\epsilon\) times~\eqref{eq:band} from above by
+\(C_1\ip{\xi}{D\xi}\). As \(Z=\Pi Z\Pi\) and
+\(\hs{Z}\le 2\op{(D-\lambda I)\Pi}\le\lambda/2\), the last trace
+in~\eqref{eq:band} is at most \(\lambda\op{\Pi T_R\Pi}/4\). Choose
+\(\xi\) first to maximize \(\ip{\xi}{T_R\xi}\) on the band. This bounds
+\(\op{\Pi T_R\Pi}\) uniformly. Varying \(\xi\) and using invertibility
+of \(D^{1/2}\) on the band gives the same bound for \(\op{\Pi T_L\Pi}\).
+
+\paragraph{Combining spectral bands.}
+The resolvent identity gives
+\begin{align}
+ T_D(E)&=\int_0^\infty R_z M_z R_z\dd z,\nonumber\\
+ M_z&=E^{1/2}\left(\int_0^\infty
+ t w(t)\bigl(I+tE^{1/2}R_z E^{1/2}\bigr)^{-1}\dd t\right)E^{1/2}.
+ \label{eq:resM}
+\end{align}
+The matrices \(M_z\) increase with \(z\). Also
+\(M_{b\lambda}\le b^{1-\alpha}M_\lambda\) for \(b\ge1\). Use
+\(R_{b\lambda}\ge R_\lambda/b\), substitute \(t=bs\), and note
+\(w(bs)\le b^{-1-\alpha}w(s)\).
+
+Use disjoint bands \([\lambda,5\lambda/4)\) with \(\lambda=(5/4)^j\),
+\(j\in\mathbb Z\), and projections \(\Pi_\lambda\). Integrating only
+over \(z\in[\lambda,2\lambda]\) shows that
+\(\op{\Pi_\lambda M_\lambda\Pi_\lambda}\le C_2\lambda\).
+Indeed, if the band is nonempty, let \(v\) be a unit eigenvector of
+the compression of \(M_\lambda\) for its largest eigenvalue \(\mu_*\).
+For \(z\in[\lambda,2\lambda]\), the vector \(R_zv\) stays in the band
+and \(\ip{v}{R_zv}\ge4/(13\lambda)\). Since the compression of
+\(M_\lambda\) dominates \(\mu_* vv^*\), the band estimate gives
+\[
+ C\ge\ip{v}{T_D(E)v}
+   \ge\int_\lambda^{2\lambda}\ip{R_zv}{M_zR_zv}\dd z
+   \ge \mu_*\int_\lambda^{2\lambda}|\ip{v}{R_zv}|^2\dd z
+   \ge\frac{16\mu_*}{169\lambda}.
+\]
+Using the growth estimate in~\eqref{eq:resM} now gives
+\[
+ \op{\Pi_\lambda R_z M_z R_z\Pi_\lambda}
+ \le\frac{C_3}{\lambda}\min\{1,(\lambda/z)^{1+\alpha}\}.
+\]
+By positivity a cross block is bounded by the geometric mean of the
+two diagonal bounds. Integrating over \((0,\lambda),(\lambda,\mu)\) and
+\((\mu,\infty)\) for \(\lambda\le\mu\) gives
+\[
+ \op{\Pi_\lambda T_D(E)\Pi_\mu}\le C_4(\lambda/\mu)^{\alpha/2}.
+\]
+The block norm matrix has bounded row and column sums by a geometric
+series. The Schur test proves~\eqref{eq:Tbound}.
+
+\paragraph{Exponential tail decay and iterative repair.}
+
+We now know that the integral in~\eqref{eq:T} is bounded even
+when \(D\) has very small eigenvalues. We will use the part of the
+integral where \(t\) is close to \(1/R\) to bound \(\Tr(E-RD)_+\).
+
+For \(R\ge2\) put \(T=E/R\), \(H=D+T\), \(L=(T-D)_+\),
+\(\tau(R)=\Tr L\) and \(\Pi=\supp L\), identifying a support with its
+projection here. Integrating~\eqref{eq:T} just from \(1/R\) to \(2/R\) gives
+\begin{equation}\label{eq:tau}
+ C_0\tau(R)\ge c R^\alpha\Tr L(\log H-\log D).
+\end{equation}
+To see how large the trace on the right is, take a unit
+eigenvector \(Lx=dx\) with \(d>0\). Then \((T-D)x=dx\), so
+\(2Tx=(H+dI)x\). For \(0<z<d\) we get
+\[
+ \ip{x}{(H+zI)^{-1}Tx}
+  =\tfrac12+\tfrac{d-z}{2}\ip{x}{(H+zI)^{-1}x}\ge\tfrac12.
+\]
+On the other hand, the resolvent bound
+\[
+ (D+zI)^{-1}-(H+zI)^{-1}\ge(H+zI)^{-1}T(H+zI)^{-1}
+\]
+follows by factoring out \(H+zI\) and using \((I-U)^{-1}\ge I+U\)
+for \(0\le U<I\). Cauchy--Schwarz applied to \(T^{1/2}x\) and
+\(T^{1/2}(H+zI)^{-1}x\) now gives
+\[
+ \ip{x}{(\log H-\log D)x}\ge
+ \int_0^d \frac{1}{4\ip{x}{Tx}}\dd z=\frac{d}{4\ip{x}{Tx}} .
+\]
+Multiply by \(d\) and sum over an orthonormal eigenbasis of \(\ran\Pi\).
+A second use of Cauchy--Schwarz gives, whenever \(\tau(R)>0\),
+\[
+ \Tr L(\log H-\log D)\ge\frac{\tau(R)^2}{4\Tr\Pi T}.
+\]
+
+The denominator has a useful interpretation. Since
+\(\tau(R)=\max_{0\le P\le I}\Tr P(E/R-D)\), the function \(\tau\) is
+locally Lipschitz. At a point of differentiability, keep the maximizing
+\(P=\Pi\) fixed and differentiate. The two functions agree there and
+the maximum lies above the fixed choice on both sides. Hence
+\(-R\tau'(R)=\Tr\Pi T\). Substitution in~\eqref{eq:tau} gives
+\(-(\log\tau)'\ge c'R^{\alpha-1}\) almost everywhere while \(\tau>0\).
+Since \(\tau(2)\le1\) and \(\tau\) is nonincreasing, integration gives
+\begin{equation}\label{eq:tail}
+ \Tr(E-RD)_+\le C R\exp(-c'' R^\alpha).
+\end{equation}
+
+From now on \(M\) is a number that we will send to infinity.
+The block size may depend on \(M\). We write
+\(\mathcal P\) for a polynomial bound in \(M\). We write \(b=\mathfrak r\) if
+\(|b|\le C_k M^{-k}\) for every fixed \(k>0\). In inequalities
+\(\mathfrak r\) denotes a nonnegative error of this size. These bounds
+may change from line to line. In particular
+\(\mathcal P\mathfrak r=\mathfrak r\) and \(|\mathfrak r|^\beta=\mathfrak r\)
+for fixed \(\beta>0\).
+
+We can now choose \(n\) with \(c_n>c_*-e^{-M}\). Take a maximizer,
+remove the common kernels and write \(Y_e=A_e^{1/2}U_e\) with \(U_e\)
+unitary. Call this tuple \(Y^0\). We want to increase each \(A_e\)
+just enough to make the comparisons hold on every link at once.
+To compare the \(A_e\) on a column we must first change bases. For a link
+from \(f\) to \(e\) put
+\begin{equation}\label{eq:Vef}
+ V_{ef}=I\ \text{on a row link},\qquad
+ V_{ef}=U_eU_f^*\ \text{on a column link}.
+\end{equation}
+The link is understood in the notation, even for the two parallel
+links. Put \(R=M^2\) and solve for positive semidefinite \(Z_e\) by
+\begin{equation}\label{eq:repair}
+ Z_e=\sum_{f\sim e}(V_{ef} A_f V_{ef}^*/R-A_e)_+
+          +R^{-1}\sum_{f\sim e}V_{ef}Z_f V_{ef}^* .
+\end{equation}
+We count each link separately. In particular the pair \(0,1\)
+occurs twice in case (i). In the norm \(\sum_e\trn{Z_e}\) the linear
+part on the right has norm at most \(2/R\). For \(R>2\) we can start
+with zero and iterate. The iterates are positive semidefinite
+and converge to a solution. On a column link the first term is a conjugate of
+\((B_f/R-B_e)_+\). Thus~\eqref{eq:tail} gives \(\sum_e\Tr Z_e=\mathfrak r\).
+Replace each \(Y_e^0\) by \((A_e+Z_e)^{1/2}U_e\). The squared
+Hilbert--Schmidt distance for that block is
+\[
+ \hs{(A_e+Z_e)^{1/2}-A_e^{1/2}}^2
+ =\Tr Z_e+2\Tr A_e-2\Tr\bigl((A_e+Z_e)^{1/2}A_e^{1/2}\bigr)
+ \le\Tr Z_e,
+\]
+by operator monotonicity of the square root.
+From here on, \(Y\) and its Gram matrices refer to the new tuple.
+We have \(|Y-Y^0|=\mathfrak r\) and
+\begin{equation}\label{eq:compare}
+ |Y|^2=1+\mathfrak r,\qquad V_{ef}A_fV_{ef}^*\le M^2A_e
+ \quad\text{in both directions on every link}.
+\end{equation}
+For the inequality, keep just the two terms for that link
+in~\eqref{eq:repair} and use \(X_+\ge X\). This change can lower the
+objective slightly. We control its effect on the variations next.
+
+\section{Two-copy variations and the probe estimate}\label{sup:var}
+
+Our goal is to obtain a separate estimate for each link.
+The first variation of \(J\) involves a sum over the links.
+Following Adesso and Fang~\cite[App.~E]{AF}, we vary two copies of
+the tuple at different scales. Integrating the second variation
+over the relative scale will turn this sum into a sum of squares.
+
+Choose one matrix \(N_i\) for each row and one \(W_j\) for each column.
+Write \(N_e=N_{i(e)}\) and \(W_e=W_{j(e)}\). They may be non-Hermitian.
+We assume
+\begin{equation}\label{eq:compat}
+ \op{N_e}+\op{W_e}+\op{A_e^{-1/2}N_e A_e^{1/2}}\le\mathcal P,
+ \qquad \hs{N_eY_e-Y_eW_e}=\mathfrak r .
+\end{equation}
+We vary \(Y_e\) in the direction \(D_e=N_eY_e\). When convenient we
+can use \(Y_eW_e\) instead, provided we bound the error.
+Define a self-adjoint operator on tuples by
+\[
+ (\Om Z)_e=(\log A_e)Z_e-Z_e\log B_e.
+\]
+Each map used to define \(J\) respects these multiplications,
+\begin{equation}\label{eq:module}
+ S(N_e Z_e)_e=\widehat N SZ,\qquad
+ S(Z_e W_e)_e=(SZ)\widehat W .
+\end{equation}
+A hat indicates that we repeat the corresponding matrix on each of its block
+labels. This works because \(S\) mixes rows only if they share the same
+\(N_i\), and columns only if they share the same \(W_j\). Apply these
+identities to \(N_i^*,W_j^*\) and take adjoints to get the rules for \(S^*\).
+The matrix \(\cost\) commutes with both actions since \(\cost_{ef}\) can be
+nonzero only if \(e,f\) share both endpoints.
+
+Write \([H,N]=HN-NH\). The next lemma is the estimate we need.
+
+\begin{lemma}\label{lem:probe}
+Take the sequence constructed in~\eqref{eq:repair}--\eqref{eq:compare}
+and any \(N_i,W_j\) satisfying~\eqref{eq:compat}. On each link, take
+\(S=S_{\rm r}\) or \(S_{\rm c}\) according to its type. Then
+\begin{equation}\label{eq:probe}
+ \int_{\R}\!\int_0^{1/2}
+ \hs{[\log((SY)(SY)^*),\widehat N]SY-S\Om D}^{\,2}
+       \dd r\,e^{-|c|}\dd c=\mathfrak r .
+\end{equation}
+The conclusion is uniform when the bounds in~\eqref{eq:compat} are uniform.
+\end{lemma}
+
+\subsection{Uniform gradient bounds and regularized first variation}
+
+A block can have very small singular values, so we cannot bound the
+logarithms separately. We estimate their difference. Put
+\(\Gamma(V)=(\log VV^*)V=V\log(V^*V)\) with value zero on zero singular
+values. Differentiation with the real part of the trace pairing gives
+\begin{equation}\label{eq:grad}
+ \tfrac12\nabla F_S(Y)
+    =S^*\left(\Gamma(SY)-S(\Gamma(Y_e))_e\right).
+\end{equation}
+This also holds at singular matrices, since \(x^2\log x^2\) is continuously
+differentiable at zero. On each fixed-radius ball these gradients are
+bounded and \(1/2\)-H\"older with constants independent of \(n\) and of
+all map parameters \(c,r,t\).
+
+To check uniformity, put \(V=\bigoplus_e(I_{\rank M_e}\otimes Y_e)\).
+The compact singular value decompositions of the \(M_e\) give
+\(SY=LVR^*\), as in the construction following~\eqref{eq:flags}.
+The number of copies and the norms of \(L,R\) are uniformly bounded
+because the coefficient spaces are fixed and the \(M_e\) are bounded.
+The same factors give \(S(\Gamma(Y_e))_e=L\Gamma(V)R^*\), since
+\(\Gamma\) respects direct sums. It also respects adjoints. We can treat the two factors one at a time,
+and \(\Gamma(bV)=b\Gamma(V)+b\log(b^2)V\) for \(b>0\) handles rescaling.
+Thus we only need to bound \(\Gamma(LV)-L\Gamma(V)\) for a contraction \(L\). Let \(V_1=LV\),
+\(X=V_1V_1^*\) and \(T=V^*V\). The derivative at \(t=0\) of
+\[
+       X^{-\ii t} V_1 T^{\ii t}
+\]
+is \(-\ii(\Gamma(V_1)-L\Gamma(V))\). Use the identity on kernels for
+imaginary powers. In the eigenbases of \(X,T\), the weights
+\(|(V_1)_{xy}|^2\) vanish if \(xy=0\). Their moments of \(x/y\) and \(y/x\)
+are each bounded by \(\Tr T\). For the first use
+\(V_1 T^+V_1^*\le I\) from \(V_1^*V_1\le T\), and for the second use
+\(V_1^*X^+V_1\le I\), with \(+\) denoting the pseudoinverse.
+Since \(|\log u|^4\le C(u+u^{-1})\), the first two derivatives are
+uniformly bounded in Hilbert--Schmidt norm.
+
+For \(|t|\le1\) the map \(V\mapsto V(V^*V)^{\ii t}\) is uniformly Lipschitz
+in that norm. Apply \(x\mapsto x|x|^{2\ii t}\), zero at zero, to the
+Hermitian dilation \(\left(\begin{smallmatrix}0&V\\V^*&0\end{smallmatrix}\right)\).
+On either half-line this function has derivative of modulus
+\(\sqrt{1+4t^2}\), and it is continuous across zero. Taking
+matrix entries in the eigenbases of the two dilations and summing
+squares gives the same Lipschitz bound for the dilations in
+Hilbert--Schmidt norm. The distance between the dilations is
+\(\sqrt{2}\,\hs{V-V'}\). Taking the upper right block therefore gives
+\[
+ \hs{V(V^*V)^{\ii t}-V'(V'^*V')^{\ii t}}
+ \le \sqrt{2(1+4t^2)}\,\hs{V-V'} .
+\]
+To compare \(X^{-\ii t}V_1 T^{\ii t}\) for two inputs, use
+\(V_1T^{\ii t}=L(VT^{\ii t})\) for the right factor. For the left
+factor use
+\[
+ \hs{(X^{-\ii t}-(X')^{-\ii t})V_1'}
+ \le \hs{V_1'-V_1}+
+     \hs{X^{-\ii t}V_1-(X')^{-\ii t}V_1'} .
+\]
+Both terms are bounded by a constant times \(\hs{V-V'}\) by the same
+Lipschitz estimate. For a step \(0<h\le1\) the error in passing from a
+difference quotient to the derivative is \(O(h)\), by the bound on
+the second derivative. Thus the two derivatives differ by
+\(O(h+\hs{V-V'}/h)\). Choose \(h=\hs{V-V'}^{1/2}\) for positive distances up
+to one. For larger distances use boundedness.
+
+\paragraph{Regularizing the concatenations.}
+
+The concatenation \([Y_e,\sqrt t\,Y_f]\) has a kernel even if \(Y_e\)
+and \(Y_f\) are invertible. The same problem occurs on the other side
+for a column link. We can avoid both kernels by averaging two signs.
+
+For now let \(0<\ell<1/2\). In the definition of \(P\) keep only
+\(\ell\le t\le1\). On this interval set
+\[
+ D_t=\diag(Y_e,\sqrt t\,Y_f),\qquad
+ R_\ell=\begin{pmatrix}1&1-2\ell\\0&2\sqrt{\ell(1-\ell)}\end{pmatrix}.
+\]
+In each integrand replace the concatenation by
+\[
+ S_\ell Y=R_\ell D_t\quad\text{on a row link},\qquad
+ S_\ell Y=D_t R_\ell^*\quad\text{on a column link}.
+\]
+At \(\ell=0\) this just pads the concatenation with zeroes. The weights
+in~\eqref{eq:Fs} stay equal to \(1,t\). The matrix \(R_\ell^*R_\ell\) has
+diagonal entries one and off-diagonal entries \(1-2\ell\). Its eigenvalues
+are \(2\ell\) and \(2(1-\ell)\).
+
+Let \(T_\ell\) be the right Gram matrix of \(S_\ell Y\) on a row link,
+or its left Gram matrix on a column link. With \(U=\diag(I,-I)\) we have
+\[
+ T_\ell=(1-\ell)T_0+\ell U T_0 U^*.
+\]
+By concavity and the entropy bound for a binary mixture,
+\[
+ 0\le F_{S_0}(Y)-F_{S_\ell}(Y)\le(\Tr T_0)h(\ell).
+\]
+Thus both changes to \(P\) can only lower the objective. After subtracting
+\(c_*|Y|^2\) we obtain, in every block size,
+\begin{equation}\label{eq:Jl}
+ \mathcal J_\ell(Y)=\int F_S(Y)\dd\lambda(S)-\ip{Y}{\cost_\ell Y}\le 0.
+\end{equation}
+Here \(\lambda\) gives weight one to \(S_a\). The maps \(S_{\rm r},S_{\rm c}\)
+and \(S_\ell\) have the weights in~\eqref{eq:reg}, with \(t\ge\ell\).
+The total mass is \(O(\ell^{-\alpha})\).
+The quadratic terms give a bounded matrix \(\cost_\ell\). More explicitly,
+\[
+ \ip{Y}{\cost_\ell Y}=\ip{Y}{\cost Y}+c_*|Y|^2+
+ \epsilon\sum_{(e,f)}\hs{Y_f}^2\int_\ell^1 t^{-\alpha}\log t\dd t ,
+\]
+where \((e,f)\) runs through both orders of every link.
+
+On a ball of fixed radius, the total error in replacing \(J-c_*|Y|^2\)
+by \(\mathcal J_\ell\) is, by~\eqref{eq:mix},
+\[
+ O\bigl(\ell^{1-\alpha}(1+|\log\ell|)+\ell^{-\alpha}h(\ell)\bigr)
+   =O(\ell^{7/8}).
+\]
+The new maps have bounded factors, so the proof of~\eqref{eq:grad}
+gives the same gradient bounds for them. The gradient bounds justify differentiation
+under the integral, since \(\lambda\) has finite mass for fixed \(\ell\).
+Thus \(\mathcal J_\ell\) is Lipschitz with constant \(O(\ell^{-\alpha})\)
+independent of the block size. Uniform convergence as \(\ell\)
+tends to zero shows that \(J\) is uniformly continuous on this ball.
+
+\paragraph{Choice of the cutoff.}
+Two errors are already present. We changed the maximizer \(Y^0\) to \(Y\),
+and \(N_eY_e\) may differ slightly from \(Y_eW_e\).
+Take \(\ell\) large enough to cover both errors,
+\begin{equation}\label{eq:chooseell}
+ \ell=e^{-M}+|Y-Y^0|+\max_e\hs{N_eY_e-Y_eW_e}.
+\end{equation}
+Then \(\ell=\mathfrak r\) and \(|\log\ell|\le M\) for large \(M\).
+We keep \(\ell\) fixed in all variations below, including those
+that double the block size.
+
+At \(Y^0\) we have \(J(Y^0)=c_n>c_*-e^{-M}\). Passing to
+\(\mathcal J_\ell\) costs \(O(\ell^{7/8})\) after subtracting \(c_*\).
+Moving from \(Y^0\) to \(Y\) costs at most \(O(\ell^{-\alpha}|Y-Y^0|)\)
+by the gradient bound. Consequently
+\begin{equation}\label{eq:nearly}
+ 0\ge \mathcal J_\ell(Y)\ge -O(\ell^{7/8}),\qquad
+ |\nabla\mathcal J_\ell(Y)|=\mathfrak r .
+\end{equation}
+For the second estimate take a step of length \(\ell^{1/2}\) in the
+direction of the gradient, if it is nonzero. The result cannot exceed
+zero by~\eqref{eq:Jl}. The H\"older bound on the gradient then gives
+\[
+ |\nabla\mathcal J_\ell(Y)|
+ \le O(\ell^{7/8-1/2}+\ell^{1/4-\alpha})=\mathfrak r .
+\]
+
+\paragraph{Differences of logarithms.}
+
+For each \(S\) in~\eqref{eq:Jl} write
+\begin{equation}\label{eq:sm}
+ V=SY,\quad X=VV^*,\quad T=V^*V,\quad H=\log X,\quad L=\log T,
+ \qquad \Ls_S Z=HZ-ZL .
+\end{equation}
+To see why the logarithms exist, write
+\begin{equation}\label{eq:factors}
+ V=P_S\left(\bigoplus_{e\ {\rm used}}\Delta_e\otimes Y_e\right)Q_S^* .
+\end{equation}
+The following table gives all the factors, with identity matrices on
+the block spaces understood. Here \(L_a,R_a\) are the two
+matrices following~\eqref{eq:flags}.
+\[
+ \begin{array}{c|ccc}
+   S & P_S & (\Delta_e)_{e\ {\rm used}} & Q_S\\ \hline
+   S_a & L_a & (\Sigma_e)_e & R_a\\
+   S_{\rm r} & G_r & (u,v) & I\\
+   S_{\rm c} & I & (u,v) & V_r\\
+   S_\ell\ \text{on a row} & R_\ell & (1,\sqrt t) & I\\
+   S_\ell\ \text{on a column} & I & (1,\sqrt t) & R_\ell
+ \end{array}
+\]
+The factors \(P_S,Q_S,\Delta_e\) are invertible and uniformly bounded.
+The norms of \(P_S^{-1},Q_S^{-1}\) are \(O(\ell^{-1/2})\).
+Set \(c=0\) for \(S_a,S_\ell\). Then
+\(\Delta_e^2\ge b\ell e^{-|c|}I\) for a fixed \(b>0\).
+
+At row \(i\) let \(\rho_i=\sum_{e:\,i(e)=i}A_e\), and at column \(j\)
+let \(\sigma_j=\sum_{e:\,j(e)=j}B_e\). Repeat these matrices on the
+corresponding labels of \(S\) to form \(\rho\) and \(\sigma\).
+For \(S_a\), choose bases of \(\ran L_a\) and \(\ran R_a\) grouped
+by the orthogonal row and column subspaces, respectively. The factors
+\(P_S,Q_S\) only mix copies of the same \(\rho_i,\sigma_j\), respectively.
+By~\eqref{eq:compare},
+\[
+ (1+M^2)^{-1}\rho_{i(e)}\le A_e\le \rho_{i(e)}
+\]
+and likewise for \(B_e\). Applying the bounds for the three factors
+in~\eqref{eq:factors} gives, with constants \(b_1,b_2>0\),
+\[
+ b_1 M^{-2}\ell^3 e^{-|c|}\rho\le X\le b_2\rho,\qquad
+ b_1 M^{-2}\ell^3 e^{-|c|}\sigma\le T\le b_2\sigma.
+\]
+We use this comparison only after taking logarithms. Put
+\(d_S=1+\log M+|\log\ell|+|c|\). Then
+\begin{align}
+ \hs{H SZ-S((\log A_e)Z_e)_e}&\le C' d_S|Z|,\nonumber\\
+ \hs{(SZ)L-S(Z_e\log B_e)_e}&\le C' d_S|Z|.\label{eq:rel}
+\end{align}
+For the first inequality insert \((\log\rho)SZ\). Operator monotonicity
+of \(\log\) bounds \(\op{H-\log\rho}\) by a constant times \(d_S\), and
+\(\op{\log\rho_{i(e)}-\log A_e}\) by \(\log(1+M^2)\). The second
+inequality follows by using \(\sigma\) on the right. No estimate of
+the smallest eigenvalue of any \(A_e\) or \(B_e\) is needed.
+
+\paragraph{Two uses of the gradient equation.}
+
+By~\eqref{eq:grad} and~\eqref{eq:nearly}, both expressions below
+equal \(\tfrac12\nabla\mathcal J_\ell(Y)\) and have norm \(\mathfrak r\).
+\begin{align*}
+ &\int S^*\bigl(H SY-S((\log A_e)Y_e)_e\bigr)\dd\lambda-\cost_\ell Y,\\
+ &\int S^*\bigl((SY)L-S(Y_e\log B_e)_e\bigr)\dd\lambda-\cost_\ell Y .
+\end{align*}
+Multiply the first on the right by \(W_e\) and the second on the left
+by \(N_e\), component by component. By~\eqref{eq:module} we can do this before
+applying the maps. The matrix \(\cost_\ell\) commutes with these operations, since it
+differs from \(\cost\) by a diagonal matrix. In the first expression
+replace \(Y_eW_e\) by \(D_e\). Use~\eqref{eq:rel} on the difference as a whole since either
+logarithm on its own can be large. By~\eqref{eq:chooseell} the integrated error
+is bounded by
+\[
+ C'\ell\int d_S\dd\lambda\le \mathcal P\ell^{1-\alpha}=\mathfrak r .
+\]
+Here we used \(|\log\ell|\le M\) and
+\(\int_{\R}|c|e^{-|c|}\dd c<\infty\).
+The last terms now agree up to \(\mathfrak r\). Subtracting gives
+\begin{equation}\label{eq:station}
+ \left|\int S^*(\Ls_S SD-S\Om D)\dd\lambda\right|
+      =\mathfrak r.
+\end{equation}
+The second expression, after left multiplication by \(N_e\) and pairing
+with \(D\), gives
+\begin{equation}\label{eq:firstpair}
+ \left|\int\left(\sum_e q_e\Tr D_e^*D_e\log B_e
+        -\Tr (SD)^*(SD)L\right)\dd\lambda
+        +\ip{D}{\cost_\ell D}\right|=\mathfrak r.
+\end{equation}
+
+\subsection{Second variation across scaled copies}
+
+Let \(R_0=\tfrac18\log(1/\ell)\) and \(|s|\le R_0\). Place two copies
+of each block on the diagonal, with a change of scale in the second.
+For \(h\in\R\) define
+\begin{equation}\label{eq:trial}
+ Y_e(h)=\begin{pmatrix}Y_e&hD_e\\0&e^{s/2}Y_e\end{pmatrix}.
+\end{equation}
+At \(h=0\) we have \(\mathcal J_\ell(Y(0))=(1+e^s)\mathcal J_\ell(Y)\)
+by homogeneity and direct sums. After a permutation of rows and
+columns, \(S\) takes~\eqref{eq:trial} to
+\[
+ V(h)=\begin{pmatrix}V&hD'\\0&e^{s/2}V\end{pmatrix},
+ \qquad V=SY,\quad D'=SD=\widehat N V.
+\]
+The coefficient of \(h^2\) will involve the divided difference
+\[
+ b_s(x,y)=\frac{\phi(x)-\phi(e^sy)}{x-e^s y},
+\]
+with \(b_s(x,y)=1+\log x\) when \(x=e^s y\).
+In eigenbases of \(X\) on the left and \(T\) on the right, \(b_s(X,T)\)
+multiplies entry \(xy\) by \(b_s(x,y)\). We use the eigenvalues as indices,
+counting multiplicities.
+
+For \(z>0\) take the Schur complement of the lower diagonal block,
+\begin{align}
+ \log\frac{\det(zI+V(h)V(h)^*)}{\det(zI+V(0)V(0)^*)}
+ &=\Tr\log(I+h^2 J_z J_z^*),\nonumber\\
+ J_z&=\sqrt z\,(X+zI)^{-1/2}D'(e^sT+zI)^{-1/2}.
+ \label{eq:schurdet}
+\end{align}
+Substitute~\eqref{eq:schurdet} into~\eqref{eq:xlogx}. The coefficient
+of \(h^2|D'_{xy}|^2\) is
+\[
+ 1+\int_0^\infty\left(\frac1{1+z}
+       -\frac{z}{(x+z)(e^sy+z)}\right)\dd z=1+b_s(x,y)
+\]
+by partial fractions and continuity. Thus the coefficient of
+\(h^2\) in \(G(V(h))\) is
+\(\hs{D'}^2+\ip{D'}{b_s(X,T)D'}\). The same formula applies to
+each block. The constants cancel in \(F_S\) because
+\(\hs{SD}^2=\sum_e q_e\hs{D_e}^2\). Hence the coefficient of
+\(h^2\) in \(-\mathcal J_\ell(Y(h))\) is
+\begin{equation}\label{eq:B}
+ \mathcal B_s=\int\left(\sum_e q_e\ip{D_e}{b_s(A_e,B_e)D_e}
+ -\ip{SD}{b_s(X,T)SD}\right)\dd\lambda+\ip{D}{\cost_\ell D}.
+\end{equation}
+For fixed \(M\) and \(Y\), the spectral comparisons preceding
+\eqref{eq:rel} bound \(\op{\log X}+\op{\log T}\) by
+\(C_{M,Y}(1+|c|)\).
+Thus the coefficients are integrable, since the divided difference
+lies between \(1+\log x\) and \(1+s+\log y\).
+
+We need a remainder uniform in \(Y\) and the block size.
+For \(t\ge0\), \(0\le t-\log(1+t)\le t^2/2\), so the remainder in
+\(G(V(h))\) is bounded by
+\[
+ \frac{h^4}{2}\int_0^\infty\Tr |J_z|^4\dd z
+ \le \frac{h^4}{2}\op{\widehat N}^4 e^{-s}\Tr T .
+\]
+Indeed, \(\sqrt z\,(X+zI)^{-1/2}\) is a contraction. Using
+\(D'=\widehat N V\), we obtain
+\[
+ \Tr |J_z|^4
+ \le \op{\widehat N}^4\sum_y\frac{y^2}{(e^sy+z)^2},
+ \qquad \int_0^\infty\frac{y^2\dd z}{(e^sy+z)^2}=e^{-s}y .
+\]
+The same bound holds for each individual variable. The total mass of
+\(\lambda\) is \(O(\ell^{-\alpha})\), and all \(\Tr T\) are bounded.
+Now set \(h=\ell^{1/4}\). Since
+\(\mathcal J_\ell(Y(h))\le0\), we can use~\eqref{eq:nearly} at \(h=0\)
+and divide by \(h^2\) to get
+\begin{equation}\label{eq:Bbound}
+ \mathcal B_s\ge-\mathcal P
+ \left(\frac{(1+e^{R_0})\ell^{7/8}}{h^2}
+       +h^2 e^{R_0}\ell^{-\alpha}\right)
+ \ge-\mathfrak r .
+\end{equation}
+Indeed \(e^{R_0}=\ell^{-1/8}\), so the two terms are of orders
+\(\ell^{1/4}\) and \(\ell^{3/8-\alpha}\).
+
+\paragraph{Spectral measures.}
+
+For an entry of \(SD\) in the two eigenbases, the number we need is
+\(z=\log x-\log y\). Give this number weight \(|(SD)_{xy}|^2\), adding
+the weights if several pairs give the same \(z\). This defines the
+spectral measure of \(SD\) for the operator \(\Ls_S\), since \(\Ls_S\)
+acts on that entry by multiplication by \(z\).
+
+In general write \(\mu_{L,Z}\) for the measure giving weight
+\(\|\Pi_z Z\|^2\) to each eigenvalue \(z\) of a self-adjoint operator \(L\).
+Here \(\Pi_z\) is the spectral projection, and we take the norm in
+the space on which \(L\) acts. Thus \(\int f\dd\mu_{L,Z}=\ip{Z}{f(L)Z}\).
+We need the difference between the contributions from the individual
+blocks and the full matrix,
+\begin{equation}\label{eq:measure}
+ \omega=\int\left(\mu_{\Om,(S^*S)^{1/2}D}
+                    -\mu_{\Ls_S,SD}\right)\dd\lambda(S).
+\end{equation}
+Here \(\omega\) is a signed measure. The two measures in the
+integrand have equal mass, so
+\(\int\dd\omega=0\). Put \(E_S=\Ls_S SD-S\Om D\). Since \(S^*S\)
+commutes with \(\Om\), the first moment is
+\[
+ \int z\dd\omega(z)
+ =\int\bigl(\ip{SD}{S\Om D}-\ip{SD}{\Ls_S SD}\bigr)\dd\lambda
+ =-\left\langle D,\int S^*E_S\dd\lambda\right\rangle .
+\]
+By~\eqref{eq:station} and \(|D|\le\mathcal P\), its absolute value
+is \(\mathfrak r\).
+
+To isolate the remaining term in~\eqref{eq:B}, put \(k(x)=x/(1-e^{-x})\) with \(k(0)=1\). Since
+\[
+ b_s(x,y)=s+\log y+k(\log x-\log y-s),
+\]
+the constant term \(s\) cancels by equality of the masses.
+The \(\log y\) terms together with \(\ip{D}{\cost_\ell D}\) give
+the expression inside the absolute value in~\eqref{eq:firstpair}.
+Thus~\eqref{eq:Bbound} gives
+\begin{equation}\label{eq:k}
+ \int k(z-s)\dd\omega(z)\ge-\mathfrak r,
+ \qquad |s|\le R_0 .
+\end{equation}
+
+We need the tail estimate
+\begin{equation}\label{eq:expmoment}
+ \int e^{|z|/2}\dd|\omega|(z)\le\mathcal P\ell^{-\alpha}.
+\end{equation}
+In the next calculation the exponential moment of order \(p\) means
+\(\int e^{pz}\dd\mu_{\Ls_S,Z}(z)\). This is the sum of \((x/y)^p\)
+with weights \(|Z_{xy}|^2\). At \(p=1\) and \(p=-1\) the sums are
+\(\Tr XZT^{-1}Z^*\) and \(\Tr X^{-1}ZTZ^*\), respectively.
+For \(D'=\widehat N V\) the first is at most \(\op{\widehat N}^2\Tr X\)
+since \(VT^{-1}V^*=I\). For the second write
+\[
+ D'=V\widehat W+E,\qquad E=S\bigl(Y_e(W'_e-W_e)\bigr)_e,\qquad
+ W'_e=Y_e^{-1}N_eY_e .
+\]
+The moment of \(V\widehat W\) at order \(-1\) is at most
+\(\op{\widehat W}^2\Tr T\), since \(V^*X^{-1}V=I\). How large can
+the contribution of \(E\) be? By~\eqref{eq:chooseell} we have \(\hs{E}\le C\ell\).
+By~\eqref{eq:compat} and the polar decomposition,
+\[
+ W'_e=U_e^* A_e^{-1/2}N_e A_e^{1/2}U_e,
+ \qquad \op{W'_e}\le\mathcal P .
+\]
+The middle factors in~\eqref{eq:factors} cancel, giving
+\[
+ V^{-1}E=(Q_S^*)^{-1}
+ \left(\bigoplus_{e\ {\rm used}} I\otimes(W'_e-W_e)\right)Q_S^*.
+\]
+Its norm is at most \(\mathcal P\ell^{-1/2}\). Hence the moment of \(E\)
+at order \(-1\) is \(\hs{V^{-1}ET^{1/2}}^2\le\mathcal P\ell^{-1}\).
+At order \(-1/2\), Cauchy--Schwarz bounds it by the square root of
+this estimate times \(\hs{E}\), hence by \(\mathcal P\ell^{1/2}=\mathfrak r\).
+
+At order \(-1/2\) the moment of \(D'\) is at most twice the sum of the
+moments of its two terms. The mass and the moment of order \(1\) bound
+the moment of order \(1/2\).
+For each individual variable, \(D_e=N_eY_e=Y_e W'_e\) gives the
+two bounds at orders \(1,-1\) directly. Integrating against \(\lambda\)
+proves~\eqref{eq:expmoment}.
+
+\paragraph{Integration over the relative scale.}
+The function \(k(x)-x_+=|x|/(e^{|x|}-1)\), with value one at
+zero, decays exponentially at both ends. Its integral is
+\(c_{\rm ker}=2\sum_{n=1}^\infty n^{-2}=\pi^2/3\), by expanding
+\((e^x-1)^{-1}\) for \(x>0\). We have
+\[
+ \int_{-R_0}^{R_0}k(z-s)\dd s
+ =\tfrac12(z+R_0)^2+c_{\rm ker}
+  +O(e^{-R_0/4}e^{|z|/2}).
+\]
+For \(|z|\le R_0\) the positive part integrates to exactly the quadratic
+term. The tails of the difference are \(O(e^{-(R_0-|z|)/2})\).
+For \(|z|>R_0\) the additional error from the positive part is
+\((|z|-R_0)^2/2\) in absolute value, also covered by the bound.
+
+Integrate~\eqref{eq:k} and use~\eqref{eq:expmoment},
+the preceding formula and the zeroth and first moments of \(\omega\).
+The integrated error in~\eqref{eq:k} is still \(\mathfrak r\) because
+\(R_0\le M\). The remaining error is bounded by
+\[
+ \mathcal P e^{-R_0/4}\ell^{-\alpha}
+   =\mathcal P\ell^{1/32-\alpha}=\mathfrak r.
+\]
+Here we use \(\alpha<1/32\). It follows that
+\[
+ \int z^2\dd\omega(z)\ge-\mathfrak r .
+\]
+Substituting \(\Ls_S SD=S\Om D+E_S\) and expanding the squared
+norms in the second moment of~\eqref{eq:measure} gives
+\[
+ \int z^2\dd\omega(z)=
+  -\int\hs{E_S}^2\dd\lambda
+  -2\Re\left\langle\Om D,\int S^*E_S\dd\lambda\right\rangle .
+\]
+Since \(z^2\le C(e^z+e^{-z})\), the individual exponential moment
+estimates give \(|\Om D|\le\mathcal P\).
+Equation~\eqref{eq:station} now yields
+\(\int\hs{E_S}^2\dd\lambda=\mathfrak r\).
+
+Finally \(SD=\widehat N V\) and \((\log X)V=V\log T\), so
+\[
+ (\log X)SD-SD\log T=[\log X,\widehat N]SY .
+\]
+For any one pair, keep just its term \(S_{\rm r}\) or \(S_{\rm c}\)
+in the integral of the squared norm. All other terms are nonnegative.
+Dividing by the fixed number \(\epsilon>0\) proves Lemma~\ref{lem:probe}.
+
+\section{Frequency transport along links}\label{sup:freq}
+
+We next use the two parameters of the probes to compare neighboring
+blocks. Differentiation in \(r\) at zero isolates the off-diagonal
+blocks. A Fourier transform in \(c\) then gives a family of unitaries.
+We follow Adesso and Fang~\cite[Apps.~F.2--F.3]{AF} and keep the
+estimates uniform in the block size.
+
+For each oriented link \(f\to e\) of \(\mathcal H\), recall the
+unitary \(V_{ef}\) from~\eqref{eq:Vef}. Define
+\begin{equation}\label{eq:Pef}
+ P_{ef}(t)=A_e^{\ii t}V_{ef}A_f^{-\ii t},\qquad t\in\R .
+\end{equation}
+This is unitary and \(P_{fe}(t)=P_{ef}(t)^*\). For the two parallel links in
+case~(i), the link type is implicit in \(V_{ef}\) and \(P_{ef}(t)\).
+
+\begin{lemma}\label{lem:transport}
+Under the hypotheses of Lemma~\ref{lem:probe}, for each fixed \(b>0\)
+we have, uniformly over \(|t|\le b\) and both orientations of every link,
+\begin{equation}\label{eq:trans}
+ \hs{(N_e P_{ef}(t)-P_{ef}(t)N_f)A_f^{1/2}}=\mathfrak r.
+\end{equation}
+The estimate is uniform over families of \(N_i,W_j\) for which
+the bounds in~\eqref{eq:compat} are uniform.
+\end{lemma}
+
+\begin{proof}
+Fix one choice of \(N_i,W_j\) while varying the probe parameters
+\(r,c\). The estimates below use only the common bounds
+in~\eqref{eq:compat} and Lemma~\ref{lem:probe}.
+Let \(X(r)=(SY)(SY)^*\) and \(\mathcal D Z=(\log A_e)Z-Z\log A_f\).
+Write \(\mathcal R\) for the matrix inside the norm in~\eqref{eq:probe}.
+Consider the two cases
+\[
+ \begin{array}{c|cc}
+ &\text{matrix to use}&H_r\\ \hline
+ \text{row} &G_r^{-1}\mathcal R &G_r^{-1}(\log X(r))G_r\\
+ \text{column} &\mathcal R V_r^{-1}&\log X(r).
+ \end{array}
+\]
+The inverse factors are uniformly bounded. In both cases the term
+with \(\Om D\) becomes block diagonal. For a row link \(N_e=N_f\), so
+\(\widehat N\) commutes with \(G_r\). It follows that in both cases the
+upper right block is
+\[
+ \bigl((H_r)_{12}N_f-N_e(H_r)_{12}\bigr)vY_f .
+\]
+The lower left block has the same form with the indices and weights
+interchanged. Both blocks vanish at \(r=0\). Put
+\(\psi(x)=x/(2\sinh(x/2))\) for \(x\ne0\) and \(\psi(0)=1\).
+The derivatives are
+\begin{equation}\label{eq:derivatives}
+ \begin{array}{c|cc}
+ & (H'_0)_{12} &(H'_0)_{21}^* \\ \hline
+ \text{column} & \psi(c+\mathcal D)V_{ef}& \psi(c+\mathcal D)V_{ef}\\
+ \text{row} & k(c+\mathcal D)I & k(-c-\mathcal D)I .
+ \end{array}
+\end{equation}
+To verify the table, use eigenbases of \(A_e\) and \(A_f\) on the
+left and right, respectively. For eigenvalues \(x,y\) put
+\(z=c+\log x-\log y=\log(u^2x)-\log(v^2y)\).
+By~\eqref{eq:diffLog}, the corresponding entry of the derivative
+of \(\log X(r)\) at zero is
+\[
+ \frac{z}{u^2x-v^2y}\,(X'(0)_{12})_{xy},
+\]
+with the quotient defined by continuity at \(u^2x=v^2y\).
+On a column link \((X'(0)_{12})_{xy}=uv\sqrt{xy}(V_{ef})_{xy}\),
+giving the multiplier \(\psi(z)\). On a row link
+\((X'(0)_{12})_{xy}=v^2 y I_{xy}\), where \(I_{xy}\) is the
+change of basis entry. This gives \(k(-z)\). Conjugation by \(G_r\)
+adds \(zI_{xy}\) to the upper right derivative only, and
+\(k(-z)+z=k(z)\).
+
+\paragraph{A uniform error bound.}
+The estimate in Lemma~\ref{lem:probe} is an integral over \(r\).
+To pass to the derivative, fix \(B>0\) and set \(L=B\log M\).
+For \(|c|\le L\) the coefficients of \(r,r^2\) in
+\[
+ X(0)^{-1/2}(X(r)-X(0))X(0)^{-1/2}
+\]
+are bounded in operator norm by a polynomial in \(M\) depending on \(B\).
+Indeed, for a column link the upper right coefficient of \(r\)
+is \(V_{ef}\) and the quadratic term vanishes. For a row link
+that coefficient is \(C=(v/u)A_e^{-1/2}A_f^{1/2}\), and the only
+quadratic term is \(CC^*\) in the upper left block.
+Use~\eqref{eq:compare} and \(v/u=e^{-c/2}\).
+
+For \(X_0>0\) and Hermitian \(\Delta\), put
+\(T=X_0^{-1/2}\Delta X_0^{-1/2}\). If \(\op{T}\le1/2\), then
+\begin{align*}
+ \op{D\log_{X_0}(\Delta)}&\le\op{T},\\
+ \op{\log(X_0+\Delta)-\log X_0-D\log_{X_0}(\Delta)}
+   &\le 2\op{T}^2 .
+\end{align*}
+To see this, put \(C_z=X_0^{1/2}(X_0+zI)^{-1/2}\) and \(W_z=C_zTC_z\).
+Expand the resolvent in the integral for the logarithm using
+\[
+ (I+W_z)^{-1}= I-W_z+W_z(I+W_z)^{-1}W_z .
+\]
+The last term lies between zero and \(2W_z^2\le2\op{T}^2 C_z^2\),
+and \(-\op{T} C_z^2\le W_z\le\op{T} C_z^2\). Multiplying on both sides by
+\((X_0+zI)^{-1/2}\) and integrating gives the bounds since
+\(\int_0^\infty X_0(X_0+zI)^{-2}\dd z=I\).
+
+In the row case \(G_r^{-1}(\log X(0))G_r\) is affine in \(r\)
+because \(\log X(0)\) is block diagonal. The remaining terms of
+the conjugation involve only \(\log X(r)-\log X(0)\), to which
+the two bounds above apply. Thus for some fixed \(j_0=j_0(B)\),
+\[
+ \op{H_r-H_0-rH'_0}\le r^2\mathcal P_B
+ \qquad (0\le r\le M^{-j_0},\quad |c|\le L).
+\]
+Here and below \(\mathcal P_B\) denotes a polynomial bound that
+may depend on \(B\).
+
+Put \(\delta=M^{-j}\) with \(j>j_0\) and average over
+\(\delta\le r\le2\delta\) after division by \(r\). In the upper right block
+write \(Z(c)=(H'_0)_{12}\). Since \(Y_f=A_f^{1/2}U_f\) and
+\(v^{-1}\le\mathcal P_B\), this gives
+\begin{align*}
+ &\int_{-L}^{L}\hs{(N_eZ(c)-Z(c)N_f)A_f^{1/2}}\dd c\\
+ &\qquad\le\mathcal P_B\left[
+ \delta+\delta^{-3/2}
+ \left(\int_{-L}^{L}\int_\delta^{2\delta}
+           \hs{\mathcal R}^2 e^{-|c|}\dd r\dd c\right)^{1/2}\right] .
+\end{align*}
+The power \(\delta^{-3/2}\) comes from Cauchy--Schwarz and
+\(\delta^{-1}(\int_\delta^{2\delta}r^{-2}\dd r)^{1/2}\).
+The polynomial absorbs \(e^L=M^B\), and its degree is independent
+of \(j\). For each desired error \(O(M^{-q})\), choose
+\(j>\max\{j_0,q+\deg\mathcal P_B\}\). At this fixed \(j\),
+Lemma~\ref{lem:probe} controls the second term even after
+multiplication by \(\delta^{-3/2}=M^{3j/2}\). This gives
+\begin{equation}\label{eq:smallcomm}
+ \int_{-L}^L\hs{(N_e Z(c)-Z(c)N_f)A_f^{1/2}}\dd c=\mathfrak r .
+\end{equation}
+The lower left block gives~\eqref{eq:smallcomm} with \(Z(c)=(H'_0)_{21}\)
+and \(e,f\) interchanged. The adjoint in the table applies only to that
+block. There is no assumption that \(N_e\) or \(N_f\) is Hermitian.
+
+\paragraph{Fourier transform in \(c\).}
+With \(\widehat f(t)=\int_{\R} e^{-\ii tc}f(c)\dd c\), we have
+\begin{equation}\label{eq:mult}
+ \widehat\psi(t)=\frac{\pi^2}{\cosh^2(\pi t)},\qquad
+ \widehat{k''}(t)=\left(\frac{\pi t}{\sinh(\pi t)}\right)^2 .
+\end{equation}
+Here is a short verification. Put \(f(x)=e^{x/2}/(1+e^x)\) and
+\(F(x)=e^x/(1+e^x)\). Substitution of \(u=e^y\) gives
+\[
+ (f*f)(x)=e^{x/2}\int_0^\infty\frac{\dd u}{(1+u)(u+e^x)}
+ =\psi(x),\qquad
+ \int_{\R}F(y+x)(1-F(y))\dd y=k(x).
+\]
+Differentiate the second identity twice and integrate by parts once.
+As \(F'\) is even, \(k''=F'*F'\). Euler's beta integral gives
+\(\widehat f(t)=\Gamma(1/2-\ii t)\Gamma(1/2+\ii t)\) and
+\(\widehat{F'}(t)=\Gamma(1-\ii t)\Gamma(1+\ii t)\).
+The reflection identity gives~\eqref{eq:mult}, including the limits
+at zero.
+
+Choose \(0\le\chi_L\le1\) smooth, equal to one on
+\([-L+1,L-1]\) and supported on \([-L,L]\). Translate fixed
+transition functions so that the first two derivatives are
+bounded independently of \(L\). Put \(g_t(c)=\chi_L(c)e^{-\ii tc}\).
+By the triangle inequality and~\eqref{eq:smallcomm},
+\[
+ \hs{\int_{\R} w(c)\bigl(N_e Z(c)-Z(c)N_f\bigr)A_f^{1/2}\dd c}
+     =\mathfrak r
+\]
+for \(w=g_t\) and for \(w=g_t''\), uniformly on \(|t|\le b\).
+On a column link use \(g_t\). On a row link use \(g_t''\) and
+integrate each matrix entry by parts twice, moving both derivatives
+to \(k\). Since \(k(x)-k(-x)=x\), the function \(k''\) is even.
+
+We must still bound the error from the cutoff. By~\eqref{eq:compare},
+\begin{equation}\label{eq:weightedV}
+ \op{A_e^{\pm1/2} V_{ef} A_f^{\mp1/2}}\le M .
+\end{equation}
+In the mixed eigenbases the weights \(y|(V_{ef})_{xy}|^2\) have
+polynomially bounded moments of \(x/y\) and \(y/x\). The first sum is
+\(\Tr A_e\). For the second use
+\(\hs{A_e^{-1/2}V_{ef}A_f}^2\le M^2\Tr A_f\).
+For \(f_0=\psi\) or \(k''\) we have \(|f_0(x)|\le C e^{-|x|/4}\).
+Since \(e^{|\log(x/y)|/2}\le x/y+y/x\), squaring the entries gives
+\[
+ \hs{(f_0(c+\mathcal D)V_{ef})A_f^{1/2}}
+ \le\mathcal P e^{-|c|/4}.
+\]
+Insertion of \(N_e\) on the left or \(N_f\) before \(A_f^{1/2}\) costs
+only a polynomial by~\eqref{eq:compat}. Indeed, for the right
+factor use \(N_f A_f^{1/2}=A_f^{1/2}(A_f^{-1/2}N_f A_f^{1/2})\).
+Thus the integral lost by using \(\chi_L\) is bounded in the
+weighted Hilbert--Schmidt norm above by
+\(\mathcal P_{\rm tail}e^{-L/4}\), with degree independent of \(B\).
+For a target \(O(M^{-q})\) we first take
+\(B/4>q+\deg\mathcal P_{\rm tail}\), then choose \(j\) as above
+for this \(B\). This removes the cutoff with error \(\mathfrak r\).
+
+We can now integrate over all \(c\). Entry by entry, we get
+\[
+ \int_{\R}e^{-\ii tc} f_0(c+\mathcal D)V_{ef}\dd c
+     =\widehat f_0(t)\,A_e^{\ii t}V_{ef}A_f^{-\ii t}.
+\]
+Inserting this integral into the commutator estimate gives
+\[
+ |\widehat f_0(t)|\,
+ \hs{(N_eP_{ef}(t)-P_{ef}(t)N_f)A_f^{1/2}}=\mathfrak r .
+\]
+For the reverse link, use the lower left block in~\eqref{eq:derivatives}.
+With \(e,f\) interchanged, its kernel has \(-c\) in place of \(c\).
+Changing \(c\) to \(-c\) in the integral therefore replaces \(t\)
+by \(-t\), which ranges over the same interval.
+Both multipliers in~\eqref{eq:mult} are bounded away from zero on
+\([-b,b]\). Dividing by the corresponding multiplier proves
+\eqref{eq:trans} in both directions.
+\end{proof}
+
+\section{Single-cycle commutation and simultaneous diagonalization}\label{sup:diag}
+
+We now apply Lemma~\ref{lem:transport} along paths. The key point
+is that one column link can be removed from \(\mathcal H\) to leave
+a tree. Its removal leaves just one equation to check after solving
+the compatibility equations on the tree. This allows us to use
+the same estimate twice, as in Adesso and
+Fang~\cite[Apps.~F.4--F.5]{AF}.
+
+\subsection{Unitary loops and two uses of the cycle}
+
+Follow a path in \(\mathcal H\) from \(f\) to \(e\), multiplying the
+unitaries~\eqref{eq:Pef} in the order of composition. Each link can
+have its own frequency. For instance the path \(f\to g\to e\) gives
+\(P_{eg}(t_2)P_{gf}(t_1)\). A path that ends where it began gives
+a \emph{unitary loop}. We will prove that any two such loops at the
+same vertex almost commute.
+
+Keep the path lengths and the frequency bounds fixed as \(M\to\infty\).
+For a path product \(P\) of length \(l\), condition~\eqref{eq:compat} implies
+\begin{equation}\label{eq:pathest}
+ \op{A_e^{\pm1/2}P A_f^{\mp1/2}}\le M^l,\qquad
+ \hs{(N_eP-PN_f)A_f^{1/2}}=\mathfrak r
+\end{equation}
+by repeated use of~\eqref{eq:weightedV} and Lemma~\ref{lem:transport}.
+For example, write \(P=P_2 P_1\) with intermediate vertex \(g\). Then
+\begin{align*}
+ (N_eP-PN_f)A_f^{1/2}
+  ={}&(N_eP_2-P_2N_g)A_g^{1/2}\,(A_g^{-1/2}P_1A_f^{1/2})\\
+     &+P_2(N_gP_1-P_1N_f)A_f^{1/2}.
+\end{align*}
+The first bound in~\eqref{eq:pathest} controls the factor in parentheses
+on the right of the first line. This proves the second bound by induction.
+
+\paragraph{Choosing the row and column matrices.}
+We return to~\eqref{eq:compat}. If \(e,f\) share a row,
+we need \(N_e=N_f\). If they share a column, we would like
+\(Y_e^{-1}N_eY_e=Y_f^{-1}N_fY_f\). Both equations take the form
+\(N_e=T_{ef}N_f T_{ef}^{-1}\) with
+\[
+ T_{ef}=\begin{cases}
+ I & \text{on a row link},\\
+ Y_eY_f^{-1}&\text{on a column link}.
+ \end{cases}
+\]
+These matrices are invertible, and \(T_{fe}=T_{ef}^{-1}\). In either
+direction
+\[
+ \op{T_{ef}}\le M,\qquad \op{A_e^{-1/2}T_{ef}A_f^{1/2}}\le M .
+\]
+For a column link the first bound follows from \(B_e\le M^2B_f\)
+and the second matrix is \(U_eU_f^*\). For a row link use~\eqref{eq:compare}.
+
+Remove one column link \(f\to e\) from \(\mathcal H\) and fix an arbitrary
+root \(o\) in the remaining tree. Write \(T_g\) for the product of the
+invertible matrices along the unique tree path from \(o\) to \(g\),
+with \(T_o=I\). The two routes to \(e\), one directly along the tree and the other via
+\(f\), differ by one matrix at the root,
+\begin{equation}\label{eq:cycleB}
+ B=T_e^{-1}T_{ef}T_f .
+\end{equation}
+Choose \(N\) at the root and set \(N_g=T_g N T_g^{-1}\). This solves all
+the equations on the tree. The two routes to \(e\) give the same value
+precisely when \(NB=BN\). We only need an approximate equality. We claim
+that the bounds
+\begin{equation}\label{eq:single}
+ \op{N}+\op{A_o^{-1/2}N A_o^{1/2}}\le\mathcal P,\qquad
+             \hs{[N,B]A_o^{1/2}}=\mathfrak r
+\end{equation}
+suffice for~\eqref{eq:compat}. Indeed all row links belong to the tree,
+so the \(N_g\) agree on each row. On every column link in the tree,
+\(Y_g^{-1}N_gY_g\) agrees at the two ends and defines the corresponding
+\(W_j\). All three norm bounds in~\eqref{eq:compat} follow by multiplying
+the path bounds, since
+\(\op{Y_g^{-1}N_gY_g}=\op{A_g^{-1/2}N_g A_g^{1/2}}\).
+For the remaining column use \(W_{j(f)}=Y_f^{-1}N_fY_f\). The only
+possible error is
+\[
+ N_eY_e-Y_eY_f^{-1}N_fY_f=T_e[N,B]T_f^{-1}Y_f .
+\]
+Insert \(A_o^{1/2}A_o^{-1/2}\) after \([N,B]\). The right factor
+\(A_o^{-1/2}T_f^{-1}Y_f=A_o^{-1/2}T_f^{-1}A_f^{1/2}U_f\) has polynomially
+bounded norm. By~\eqref{eq:single} the error has Hilbert--Schmidt norm
+\(\mathfrak r\), as claimed.
+
+\paragraph{First use of the cycle.}
+Choose \(N=B\). Its two norm bounds follow from its definition as an
+invertible path product, and \([B,B]=0\). By~\eqref{eq:pathest},
+every unitary loop \(P\) at \(o\) satisfies
+\(\hs{[B,P]A_o^{1/2}}=\mathfrak r\).
+
+\paragraph{Second use of the cycle.}
+Now take \(N=P\). The path bound in~\eqref{eq:pathest} gives
+the two norm bounds in~\eqref{eq:single}, and the first use of the
+cycle gives the commutator bound. Thus the resulting row and column
+matrices satisfy~\eqref{eq:compat} uniformly for loops \(P\) of
+bounded length and bounded frequencies. By the uniformity in
+Lemma~\ref{lem:transport}, we may use~\eqref{eq:pathest} for
+a second loop \(Q\) at \(o\) even when \(P\) depends on \(M\)
+and on the frequencies chosen along its path. For all such \(P,Q\) we obtain
+\begin{equation}\label{eq:loopcomm}
+ \hs{[P,Q]A_o^{1/2}}=\mathfrak r .
+\end{equation}
+The argument works with any root. It uses that there is just one
+matrix in~\eqref{eq:cycleB}. With several omitted links, taking one
+of their matrices for \(N\) need not satisfy the other commutator
+conditions.
+
+\paragraph{Commutation with the square root.}
+Fix a loop \(P\) and set \(A=A_o\). We will show that \(P\) almost
+commutes with \(A^{1/2}\). For the second loop in~\eqref{eq:loopcomm},
+follow the path of \(P\) backwards and add \(s\) to every frequency. The extra powers at intermediate vertices cancel,
+so the new loop is \(Q=A^{\ii s}P^*A^{-\ii s}\). For \(|s|\le1\), \eqref{eq:loopcomm}
+and Cauchy--Schwarz give, in an eigenbasis of \(A\),
+\[
+ F(s)=\Tr(A[P,Q])=
+ \sum_{x,y}(x-y)|P_{xy}|^2 e^{-\ii s\log(x/y)}=\mathfrak r .
+\]
+To bound the second derivative, use
+\(\log^2 u\le C(u+u^{-1})\) with the weights \((x+y)|P_{xy}|^2\).
+The two cross terms have sums \(\hs{A P A^{-1/2}}^2\) and
+\(\hs{A^{-1/2}P A}^2\), controlled by~\eqref{eq:pathest} and \(\Tr A\).
+Thus \(|F''(s)|\le\mathcal P\). Taylor's formula with step
+\(M^{-j}\) gives
+\(|F'(0)|\le M^j\mathfrak r+M^{-j}\mathcal P\) for any fixed \(j>0\),
+with \(\mathcal P\) independent of \(j\). This gives \(F'(0)=\mathfrak r\).
+Differentiating at zero makes all terms have the same sign,
+\[
+ \ii F'(0)=\sum_{x,y}(x-y)\log(x/y)|P_{xy}|^2
+ \ \ge\ 4\sum_{x,y}(\sqrt x-\sqrt y)^2 |P_{xy}|^2.
+\]
+For \(x\ge y\) the scalar inequality follows from
+\(\log t\ge2(t-1)/(t+1)\) at \(t=\sqrt{x/y}\ge1\), by differentiation.
+Interchange \(x,y\) otherwise. We conclude that
+\begin{equation}\label{eq:commroot}
+                 \hs{[P,A^{1/2}]}=\mathfrak r .
+\end{equation}
+
+\paragraph{Choosing local bases.}
+We pass to common coordinates as in~\cite[App.~G.1]{AF}. Two
+different trees enter here. First delete one edge \(e_*\) from the
+bipartite graph in Fig.~\ref{fig:cycle}. Choose bases along this
+tree so that \(U_e=I\) in \(Y_e=A_e^{1/2}U_e\) for every tree edge.
+Each new vertex is reached along just one edge, so its basis can
+always be chosen in this way. Write \(U=U_{e_*}\).
+Under \(Y_e\mapsto L_{i(e)}Y_eR_{j(e)}^*\), with one unitary per
+row and column, the objective \(J\) is unchanged. Indeed each
+map \(S\) in~\eqref{eq:reg} respects these row and column actions,
+and the only nonzero off-diagonal entries of \(\cost\) couple
+blocks sharing both endpoints. Moreover,
+\[
+ A_e\mapsto L_{i(e)}A_e L_{i(e)}^*,\qquad
+ P_{ef}(t)\mapsto L_{i(e)}P_{ef}(t)L_{i(f)}^* .
+\]
+Thus~\eqref{eq:compare} and~\eqref{eq:commroot} still hold.
+
+Next, in the link graph \(\mathcal H\), delete the column link
+incident to the vertex \(e_*\). On the resulting tree all
+transitions \(V_{gh}\) are the identity. The deleted link carries
+\(U\) in one direction and \(U^*\) in the other.
+
+Set \(H_e=A_e^{1/2}\). Traversing the full cycle at frequency zero
+from any \(f\) gives \(U\) in one orientation. To compare \(A_e\)
+with \(H_f\), start at \(f\), follow the tree path to \(e\) at
+frequency \(t\), and return along that path at frequency zero.
+In the outward product the intermediate powers cancel. The return
+product is the identity. Hence the loop at \(f\) has
+\[
+ P=A_e^{\ii t}A_f^{-\ii t},\qquad
+ [P,H_f]=[A_e^{\ii t},H_f]A_f^{-\ii t}.
+\]
+Apply~\eqref{eq:commroot} at \(f\) to these two loops. Together
+with~\eqref{eq:compare} along the tree this gives, for \(l\) twice
+the diameter of the tree,
+\begin{align}
+ M^{-l}A_o &\le A_e \le M^l A_o,\label{eq:globalcomp}\\
+ \hs{[U,H_f]}+\sup_{|t|\le 1}\hs{[A_e^{\ii t},H_f]} &=\mathfrak r
+ \qquad\text{for all }e,f.\label{eq:globalcomm}
+\end{align}
+
+For eigenvalues \(x,y\) of \(A_e\), integration of the square of the last
+bound gives
+\begin{equation}\label{eq:logbins}
+ \sum_{x,y}\min\{1,\log^2(x/y)\}|(H_f)_{xy}|^2=\mathfrak r,
+\end{equation}
+since \(\int_{-1}^1|e^{\ii tv}-1|^2\dd t=4(1-\sin v/v)\).
+This function is positive off zero, behaves as \(2v^2/3\) at zero and
+tends to four at infinity. Thus it bounds a positive constant times
+\(\min(1,v^2)\) from below. We can now write \([H_e,H_f]=H_e Z+ZH_e\)
+with
+\[
+ Z_{xy}=\frac{\sqrt x-\sqrt y}{\sqrt x+\sqrt y}\,(H_f)_{xy}
+  =\tanh\bigl(\tfrac14\log(x/y)\bigr)(H_f)_{xy}.
+\]
+By~\eqref{eq:logbins}, \(\hs{Z}=\mathfrak r\). Hence
+\begin{equation}\label{eq:tracecomm}
+ \trn{[H_e,H_f]}=\trn{H_eZ+ZH_e}\le2\hs{H_e}\hs{Z}=\mathfrak r .
+\end{equation}
+
+\subsection{Log-scale binning and simultaneous diagonalization}
+
+A small absolute error in each eigenvalue can add up to a large
+Hilbert--Schmidt error when the block size grows. A
+relative error of at most \(\delta\) in each eigenvalue of \(H_o\) costs
+at most \(\delta\hs{H_o}\) in that norm. We first group eigenvalues of
+\(A_o=H_o^2\) by relative size, then change the scale in each group.
+We use the weighted trace argument of Adesso and
+Fang~\cite[Apps.~G.2--G.4]{AF}. For the corresponding approximation
+problem in normalized Hilbert--Schmidt norm, see
+Glebsky~\cite{Glebsky}.
+
+\paragraph{Grouping eigenvalues by their ratios.}
+Choose \(\theta\) uniformly in \([0,\Delta)\) with \(\Delta=M^{-1}\).
+Group the eigenvalues of \(\log A_o\) in intervals
+\([\theta+j\Delta,\theta+(j+1)\Delta)\), \(j\in\mathbb Z\).
+For each nonempty interval let \(\Pi_j\) be its spectral projection and
+set \(s_j=\exp((\theta+j\Delta)/2)\). Write
+\[
+ D=\sum_j s_j\Pi_j,\qquad
+ \sE(X)=\sum_j\Pi_j X\Pi_j,\qquad D\le H_o\le e^{\Delta/2}D .
+\]
+Two eigenvalues \(x,y\) of \(A_o\) are separated with probability
+\(\min(1,M|\log(x/y)|)\). By~\eqref{eq:logbins} and Cauchy--Schwarz,
+\[
+ \mathbb E\,\hs{H_e-\sE(H_e)}^2\le
+ M\hs{H_e}\left(\sum_{x,y}\min(1,\log^2(x/y))|(H_e)_{xy}|^2\right)^{1/2}
+ =\mathfrak r .
+\]
+For \(U\) use the elementary bound
+\[
+ (x+y)\min(1,\log^2(x/y))\le C(\sqrt x-\sqrt y)^2 .
+\]
+After division by \(x+y\) this follows from the expansion at \(x/y=1\)
+and the positive limits of the right-hand ratio at zero and infinity.
+The preceding argument with weights \((x+y)|U_{xy}|^2\) of total mass
+\(2\Tr A_o\) and~\eqref{eq:globalcomm} yields
+\[
+ \mathbb E\left(\hs{(U-\sE(U))H_o}^2+
+                \hs{H_o(U-\sE(U))}^2\right)=\mathfrak r .
+\]
+Choose one translation for which the sum of all errors is at most
+its expectation. Put \(V=\sE(U)\). By~\eqref{eq:globalcomp} and
+\[
+ H_e^2=A_e\le M^l A_o,\qquad
+ \sE(H_e)^2\le\sE(A_e)\le M^l A_o ,
+\]
+either occurrence of \(H_o\) in the last estimate can be replaced by
+\(H_e\) or \(\sE(H_e)\) at polynomial cost. The inequality
+\(\sE(H_e)^2\le\sE(A_e)\) follows by compressing a square. For example,
+\[
+ \hs{H_e(U-V)}\le M^{l/2}\hs{H_o(U-V)}=\mathfrak r .
+\]
+
+\paragraph{The weighted trace.}
+Within interval \(j\) we will divide by \(s_j\). To keep track of what
+the errors mean before this division, give the trace on that block
+weight \(s_j^2\). Thus for block diagonal matrices we use
+\[
+ \tau(X)=\Tr D^2X=\sum_j s_j^2\Tr(\Pi_j X\Pi_j),\qquad
+ \tau(I)\le\Tr A_o .
+\]
+Since \(D\) is scalar on each block, \(\tau(XY)=\tau(YX)\). Write
+\(\|X\|_{p,\tau}=\tau(|X|^p)^{1/p}\). Set
+\[
+ Z_e=D^{-1}\sE(H_e).
+\]
+These are Hermitian and have operator norms bounded by \(\mathcal P\)
+by~\eqref{eq:globalcomp}, and \(\op{V}\le1\). We claim
+\[
+ \|[Z_e,Z_f]\|_{1,\tau}
+ +\|[Z_e,V]\|_{2,\tau}
+ +\|[V,V^*]\|_{1,\tau}=\mathfrak r .
+\]
+For the first term \(D^2\) cancels the two inverse factors, leaving
+\(\trn{[\sE(H_e),\sE(H_f)]}\). Apply~\eqref{eq:tracecomm} and bound
+the change by the Hilbert--Schmidt errors times the bounded
+Hilbert--Schmidt norms. For the second term one obtains
+\(\hs{[\sE(H_e),V]}\). Use the identity
+\[
+ [\sE(H_e),V]=[H_e,U]+[\sE(H_e)-H_e,V]+[H_e,V-U]
+\]
+and apply~\eqref{eq:globalcomm}, the bound on the off-diagonal
+part of \(H_e\), and the two weighted bounds on \(U-V\). Finally \(I-V^*V\) and \(I-VV^*\) are positive and
+\[
+ \tau(I-V^*V)=\hs{(U-V)D}^2,\qquad
+ \tau(I-VV^*)=\hs{D(U-V)}^2 .
+\]
+These equalities follow from orthogonality of diagonal and off-diagonal
+blocks. This proves all three bounds. By
+\(\|T\|_{2,\tau}^2\le\op{T}\|T\|_{1,\tau}\) all the commutators are also
+\(\mathfrak r\) in weighted two-norm. In particular the finite family
+\(Z_e,\Re V,\Im V\) has pairwise commutators of this size, using
+\(\Re V=(V+V^*)/2\) and \(\Im V=(V-V^*)/(2\ii)\).
+
+\paragraph{A common diagonal basis.}
+We follow the successive partitions of~\cite[App.~G.4]{AF}.
+Choose \(d\ge0\) such that the operator norms of all matrices in
+the family are \(O(M^d)\), and fix an integer \(k>d+2\).
+Take the first Hermitian matrix \(Z\) in the family. Within
+each block partition its spectrum using a uniformly shifted grid
+of width \(M^{-k}\). For any remaining matrix \(T\), the expected
+squared weighted two-norm of the entries between distinct intervals
+is at most
+\[
+ M^k\|[Z,T]\|_{2,\tau}\,\|T\|_{2,\tau}=\mathfrak r .
+\]
+Indeed the separation probability for eigenvalues \(x,y\) is at
+most \(M^k|x-y|\), so the estimate follows by Cauchy--Schwarz
+in an eigenbasis of \(Z\) within each block and across the blocks.
+Choose a shift controlling the sum of all these errors. On each
+interval replace \(Z\) by the midpoint. This costs \(O(M^{-k})\)
+in weighted two-norm since \(\tau(I)\le\Tr A_o\).
+
+For the remaining matrices delete only the entries between different
+intervals. This compression does not increase operator norms and
+changes each remaining matrix by \(\mathfrak r\) in weighted
+two-norm. Their mutual commutators still have weighted two-norm
+\(\mathfrak r\), since multiplication by any of these matrices
+costs at most \(O(M^d)\). The rounded \(Z\) is scalar on each
+refined block. Repeat the procedure for the remaining matrices
+inside these blocks. After a fixed number of steps, recombine the
+approximations to \(\Re V,\Im V\) to obtain \(V'\). The matrices
+\(Z'_e,V'\) are diagonal in a common basis respecting \(\{\Pi_j\}\),
+and
+\[
+ \|Z_e-Z'_e\|_{2,\tau}+\|V-V'\|_{2,\tau}
+ \le O(M^{-k})+\mathfrak r .
+\]
+The approximants have operator norms \(O(M^d)\). In particular,
+\begin{align*}
+ \|Z_eV-Z'_eV'\|_{2,\tau}
+ &\le \op{V}\|Z_e-Z'_e\|_{2,\tau}
+       +\op{Z'_e}\|V-V'\|_{2,\tau}\\
+ &\le O(M^{d-k})+\mathfrak r=o(1).
+\end{align*}
+
+For each tree edge of Fig.~\ref{fig:cycle} set \(Y'_e=D Z'_e\).
+On the one remaining edge set \(Y'_{e_*}=D Z'_{e_*}V'\).
+Since \(D\) acts as a scalar on each block, all these matrices are
+diagonal in the same basis. Multiplication by \(D\) converts the
+weighted two-norm to Hilbert--Schmidt norm. On a tree edge use
+\(Y_e=H_e\), \(\sE(H_e)=D Z_e\), and
+\(\hs{H_e-\sE(H_e)}=\mathfrak r\). On the remaining edge
+\(e=e_*\), use \(Y_e=H_eU\) and
+\[
+ \hs{Y_e-DZ_e V}
+ \le\hs{H_e(U-V)}+\hs{(H_e-\sE(H_e))V}=\mathfrak r.
+\]
+Combining these estimates with the bound on \(Z_eV-Z'_eV'\) gives
+\(|Y-Y'|=o(1)\).
+
+\subsection{Completion of the proof of Lemma~\ref{lem:scalar}}
+
+Before the changes of bases, \(Y\) differed from the maximizer
+\(Y^0\) by \(\mathfrak r\) and \(c_*-e^{-M}<J(Y^0)\le c_*\).
+The local changes of bases preserve \(J\) and the tuple norm.
+By~\eqref{eq:compare} and the dimension-independent uniform
+continuity of \(J\) on fixed balls established in
+Section~\ref{sup:var}.1, we have \(|Y'|^2=1+o(1)\)
+and \(J(Y')=c_*+o(1)\).
+Let \(z_j\) be the tuple of the \(j\)th diagonal entries of \(Y'\).
+Unitary invariance, direct sums and homogeneity give
+\[
+ J(Y')=\sum_j J(z_j)
+ \le\sum_j |z_j|^2\max_{|z|=1}J(z)
+ = |Y'|^2 c_1 ,
+\]
+where \(J(0)=0\). Letting \(M\to\infty\) gives \(c_*\le c_1\).
+The reverse inequality follows from the definition of \(c_*\).
+
+For \(0<a<1/2\) and \(0<\epsilon\le1\) set
+\[
+ \delta_{a,\epsilon}
+ =\sup_{n\ge1}\ \sup_{|Y|=1,\ Y_e\in\C^{n\times n}}
+               |J(Y)-J_0(Y)|.
+\]
+By~\eqref{eq:close} this tends to zero as \(a,\epsilon\downarrow0\).
+For any unit tuple \(Y\), padded with zeros if necessary, we have
+\[
+ J_0(Y)\le J(Y)+\delta_{a,\epsilon}
+ \le\max_{|z|=1}J(z)+\delta_{a,\epsilon}
+ \le\max_{|z|=1}J_0(z)+2\delta_{a,\epsilon}.
+\]
+Letting \(a,\epsilon\downarrow0\) proves Lemma~\ref{lem:scalar}.
+Sections~\ref{sup:reduction} and~\ref{sup:structure} now give both
+parts of Theorem~\ref{thm:main}.\hfill\(\square\)
+
+\end{document}
